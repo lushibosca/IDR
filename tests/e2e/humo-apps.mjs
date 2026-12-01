@@ -301,6 +301,22 @@ async function sgi() {
     clic($('ajustes-btn-entrada'));
     check(app, 'entrada: abre con una línea de material', await hasta(() => abierto(w, $('modal-entrada'))
         && $('lineas-container-entrada').children.length > 0));
+    const inputLinea = $('lineas-container-entrada').querySelector('.linea-text-input');
+    escribir(inputLinea, 'patch');
+    const portalSugg = $('suggestions-portal');
+    check(app, 'entrada: sugerencias visibles y seleccionables sobre el modal',
+        Boolean(portalSugg && portalSugg.classList.contains('show')
+            && portalSugg.hasAttribute('data-ui-sobre-modal') && !portalSugg.inert));
+    const itemSugg = portalSugg && portalSugg.querySelector('[data-mat-select-id]');
+    if (itemSugg) itemSugg.dispatchEvent(new w.MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    check(app, 'entrada: clic en sugerencia completa el material y cierra la lista',
+        inputLinea.value === 'Patchcord cat6' && !portalSugg.classList.contains('show'));
+    tecla(w, 'Escape');
+    await hasta(() => !abierto(w, $('modal-entrada')));
+    // reabrir con el portal ya en el DOM: el modal no debe volverlo inert
+    clic($('ajustes-btn-entrada'));
+    await hasta(() => abierto(w, $('modal-entrada')));
+    check(app, 'entrada: al reabrir, el portal de sugerencias sigue activo (no inert)', !$('suggestions-portal').inert);
     tecla(w, 'Escape');
     await hasta(() => !abierto(w, $('modal-entrada')));
     await modalBasico(app, ctx, () => clic($('ajustes-btn-categorias')), 'modal-categorias');

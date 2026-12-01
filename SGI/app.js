@@ -2156,6 +2156,7 @@ function _getSuggPortal() {
         el = document.createElement('div');
         el.id = 'suggestions-portal';
         el.className = 'suggestions-list';
+        el.setAttribute('data-ui-sobre-modal', '');
         document.body.appendChild(el);
     }
     return el;
@@ -2254,6 +2255,7 @@ function onLineaKey(e, tipo, lid) {
         // Solo permitimos seleccionar si realmente encontramos un elemento válido
         if (sel && !sel.classList.contains('disabled')) seleccionarMaterial(tipo, lid, sel.dataset.id);
     } else if (e.key === 'Escape') {
+        e.preventDefault();
         e.stopPropagation();
         el.classList.remove('show');
     }
@@ -2282,8 +2284,8 @@ function onLineaQty(tipo, lid, val) {
 
 // cerrar sugerencias al click fuera
 document.addEventListener('mousedown', e => {
-    const portal = _getSuggPortal();
-    if (!portal.classList.contains('show')) return;
+    const portal = document.getElementById('suggestions-portal');
+    if (!portal || !portal.classList.contains('show')) return;
     const tipo = portal.dataset.tipo;
     const lid = portal.dataset.lid;
     const inputEl = document.getElementById(`linea-input-${tipo}-${lid}`);
@@ -2423,6 +2425,7 @@ document.addEventListener('mousedown', e => {
 document.addEventListener('mousedown', e => {
     const item = e.target.closest('[data-mat-select-id]');
     if (item) {
+        e.preventDefault();
         seleccionarMaterial(item.dataset.matSelectTipo, Number(item.dataset.matSelectLid), item.dataset.matSelectId);
     }
 });

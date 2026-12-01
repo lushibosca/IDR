@@ -35,6 +35,8 @@
 
     /* Campos de las líneas de material (los arma app.js): el aspecto de .form-control de la suite */
     [id^="lineas-container-"] input {
+        width: 100%;
+        min-width: 0;
         padding: var(--esp-2) var(--esp-3);
         border: 1px solid var(--border-color);
         border-radius: var(--radio-medio);
@@ -76,7 +78,7 @@
 
     .linea-herramienta {
                 display: grid;
-                grid-template-columns: 3fr 1fr 36px;
+                grid-template-columns: minmax(0, 1fr) 70px 36px;
                 gap: 0.5rem;
                 align-items: end;
                 margin-bottom: 0.5rem;
@@ -676,7 +678,7 @@
     /* ── Líneas de material (form) ── */
     .linea-material {
                 display: grid;
-                grid-template-columns: 1fr 70px 36px;
+                grid-template-columns: minmax(0, 1fr) 70px 36px;
                 gap: 0.5rem;
                 align-items: end;
                 margin-bottom: 0.5rem;
@@ -690,6 +692,7 @@
     /* ── Combobox sugerencias ── */
     .combobox-wrap {
                 position: relative;
+                min-width: 0;
             }
 
     .suggestions-list {
@@ -712,10 +715,14 @@
                 padding: 0.6rem 0.85rem;
                 font-size: 0.9rem;
                 cursor: pointer;
-                transition: background var(--t-hover-bg);
+                transition: background-color var(--t-fast);
                 display: flex;
                 align-items: center;
                 gap: 0.5rem;
+            }
+
+    .suggestion-item.highlighted {
+                background: var(--dropdown-item-hover);
             }
 
     .suggestion-item-disabled {
@@ -1341,13 +1348,12 @@
 
                 /* Elementos que comparten el mismo fondo al hacer hover */
                 tbody tr:hover,
-                .suggestion-item:hover,
-                .suggestion-item.highlighted,
                 .mes-separador:hover,
                 .fab-menu-item:hover {
                     background: var(--input-bg);
                 }
 
+                .suggestion-item:not(.disabled):hover,
                 .icon-btn:hover {
                     background: var(--dropdown-item-hover);
                 }
