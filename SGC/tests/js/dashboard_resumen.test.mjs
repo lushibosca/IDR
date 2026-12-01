@@ -218,6 +218,14 @@ test("reorden: zonaEnPunto devuelve la zona que contiene el puntero, o null entr
   assert.equal(reorden.zonaEnPunto(zonas, 70, 100), "der");
   assert.equal(reorden.zonaEnPunto(zonas, 50, 100), null);
   assert.equal(reorden.zonaEnPunto(zonas, 10, 55), null);
+  // zona vacía (alto 0, sin expandirla visualmente): acepta el puntero cerca de su línea sin pisar zonas con contenido
+  const conVacia = [
+    { zona: "arriba", left: 0, right: 100, top: 0, bottom: 0 },
+    { zona: "izq", left: 0, right: 48, top: 10, bottom: 200 },
+  ];
+  assert.equal(reorden.zonaEnPunto(conVacia, 20, 5), "arriba");
+  assert.equal(reorden.zonaEnPunto(conVacia, 20, 15), "izq");
+  assert.equal(reorden.zonaEnPunto(conVacia, 20, -40), null);
 });
 
 test("reorden: indiceInsercion cuenta las secciones cuyo punto medio quedó arriba del puntero", () => {

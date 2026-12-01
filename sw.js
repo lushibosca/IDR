@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idr-suite-v261126.1707';
+const CACHE_NAME = 'idr-suite-v261201.0042';
 const RUNTIME_CACHE = 'idr-runtime-261105.0300';
 
 const PRECACHE_URLS = [
@@ -71,6 +71,7 @@ const PRECACHE_URLS = [
   './SGC/js/sesion-local.js',
   './SGC/js/stock-alta-lote.js',
   './SGC/js/stock-catalogos.js',
+  './SGC/js/stock-columnas.js',
   './SGC/js/stock-listar.js',
   './SGC/js/stock-puro.js',
   './SGC/js/stock-reporte-puro.js',

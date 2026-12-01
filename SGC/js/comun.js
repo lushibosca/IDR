@@ -1040,14 +1040,14 @@ function uiAplicarVisibilidad(cols, idDe, ocultos, { animar = true } = {}) {
 }
 
 /** Las casillas «Mostrar» de un menú de opciones: un botón por elemento (`items`: [{id, etiqueta}]) con su tilde. Reemplaza lo anterior
- *  (`li[data-visibilidad]`). El único que queda a la vista no se puede ocultar. `alElegir(id)`. */
+ *  (`li[data-visibilidad]`). El único que queda a la vista no se puede ocultar. `alElegir(id)`. Rearmarlo no le quita el foco a la casilla tocada. */
 function uiMenuVisibilidad(menu, items, ocultos, alElegir) {
     if (!menu) return;
     const firma = JSON.stringify([items, ocultos]);
     if (menu.dataset.visibilidadFirma === firma) return;           // sin cambios: no se rearma el menú (puede estar abierto)
     menu.dataset.visibilidadFirma = firma;
+    const enfocado = menu.contains(document.activeElement) ? document.activeElement.dataset?.visibilidadId : null;
     for (const li of menu.querySelectorAll('li[data-visibilidad]')) li.remove();
-    const visibles = items.filter(i => !ocultos.includes(i.id));
     // una columna del menú: su encabezado y una casilla por elemento (con otra columna al lado, `.menu-columnas` las pone en fila)
     const columna = uiNodo('li', 'dropdown-columna');
     columna.dataset.visibilidad = '1';
@@ -1057,15 +1057,15 @@ function uiMenuVisibilidad(menu, items, ocultos, alElegir) {
         const boton = uiNodo('button', `dropdown-item item-casilla${visible ? ' active' : ''}`);
         boton.type = 'button';
         boton.dataset.visibilidadId = item.id;
-        const tilde = uiNodo('i', `bi bi-check2 me-2${visible ? '' : ' invisible'}`);
-        boton.append(tilde, item.etiqueta);
-        const ultimo = visible && visibles.length === 1;
+        boton.append(uiNodo('i', `bi bi-check2 me-2${visible ? '' : ' invisible'}`), item.etiqueta);
+        const ultimo = visible && items.filter(i => !ocultos.includes(i.id)).length === 1;
         boton.disabled = ultimo;
         if (ultimo) boton.title = 'Tiene que quedar al menos uno a la vista';
         boton.addEventListener('click', () => alElegir(item.id));
         columna.append(boton);
     }
     menu.append(columna);
+    [...columna.querySelectorAll('button')].find(b => b.dataset.visibilidadId === enfocado && !b.disabled)?.focus({ preventScroll: true });
 }
 
 /** Qué elementos se ven, elegido en un menú de casillas (`uiMenuVisibilidad`) y guardado como preferencia (`clave`, la lista de

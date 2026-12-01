@@ -22,11 +22,11 @@ const TOPES = {
   "datos-puro.js": 1242,
   "favoritos.js": 501,
   "produccion.js": 1622,
-  "resumen.js": 1113,
+  "resumen.js": 1111,
   "stock-catalogos.js": 804,
   "stock-listar.js": 595,
-  "stock-puro.js": 1043,
-  "stock.js": 1897,
+  "stock-puro.js": 1011,
+  "stock.js": 1882,
 };
 
 test("cada js/ respeta su tope de líneas (500, o el congelado si ya lo pasaba)", () => {

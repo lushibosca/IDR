@@ -187,6 +187,29 @@ await hasta(() => !/Actualizando/.test($('last-update').textContent));
 $('v-pills-stock-tab').click();
 await hasta(() => $('stock-accordion') && $('stock-accordion').textContent.includes('NVR Anexo'));
 check('Activos muestra el NVR', $('stock-accordion') && $('stock-accordion').textContent.includes('NVR Anexo'));
+
+// Menú «Columnas» (vista de lista): ocultar una columna la saca de la tabla y el menú sigue abierto aunque se rearme al
+// tocarlo (ui.js: uiClicDentro por composedPath); volver a tocarla la devuelve
+{
+    const thRack = () => d.querySelector('#stock-accordion th[data-sort="rack"]');
+    const casilla = () => $('stock-columnas-menu').querySelector('[data-visibilidad-id="rack"]');
+    if ($('stock-btn-vista-lista') && !$('stock-btn-vista-lista').classList.contains('active')) $('stock-btn-vista-lista').click();
+    await hasta(() => !!thRack());
+    check('Activos (lista): columna «Rack / Puerto» con su título en dos líneas',
+        !!thRack() && thRack().querySelectorAll('.stock-th-lineas > span').length === 2);
+    $('stock-columnas').click();
+    await hasta(() => $('stock-columnas-menu').classList.contains('show') && !!casilla());
+    casilla().click();
+    await hasta(() => !thRack());
+    check('Columnas: ocultar «Rack / Puerto» la saca de la lista', !thRack());
+    check('Columnas: el menú sigue abierto tras rearmarse', $('stock-columnas-menu').classList.contains('show'));
+    casilla().click();
+    await hasta(() => !!thRack());
+    check('Columnas: volver a tocarla la devuelve', !!thRack());
+    d.body.click();
+    await hasta(() => !$('stock-columnas-menu').classList.contains('show'));
+    check('Columnas: un clic afuera cierra el menú', !$('stock-columnas-menu').classList.contains('show'));
+}
 $('v-pills-produccion-tab').click();
 await hasta(() => $('produccion-accordion').textContent.includes('NVR Anexo'));
 check('Producción muestra el grabador', $('produccion-accordion').textContent.includes('NVR Anexo'));

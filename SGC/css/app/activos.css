@@ -267,23 +267,20 @@
         top: calc(var(--navbar-height) + var(--stock-header-height, 41px) + var(--stock-th-height, 29px));
         z-index: calc(var(--capa-pegajosa) - 1);
         background-color: var(--bg-main);
+        color: var(--color-texto);
         padding: 7px var(--esp-3);
         border-top: none;
         border-bottom: 1px solid var(--border-color);
         box-shadow: none;
     }
 
-    .stock-subgrupo-fila:hover,
-    .stock-subgrupo-fila:hover .stock-subgrupo-celda,
-    .stock-subgrupo-fila:focus,
-    .stock-subgrupo-fila:focus .stock-subgrupo-celda {
-        background-color: var(--bg-main);
-        background-image: linear-gradient(var(--table-hover-bg), var(--table-hover-bg));
-    }
+    /* Hover de la fila de un subgrupo: el de todos los encabezados (interaccion.css, «ENCABEZADOS») */
 
     /* El aro de foco de la fila de un subgrupo va en su celda (adentro): el de la fila quedaba debajo del fondo de la celda
        (sticky, con fondo propio) y solo asomaban el borde de arriba y de abajo */
+    .stock-subgrupo-fila:focus,
     .stock-subgrupo-fila:focus-visible {
+        background-color: var(--bg-main);
         outline: none;
     }
 
@@ -304,6 +301,7 @@
         cursor: pointer;
         user-select: none;
         background-color: var(--bg-main);
+        color: var(--color-texto);
         border-top: none;
         border-left: none;
         border-right: none;
@@ -311,13 +309,6 @@
         position: sticky;
         top: calc(var(--navbar-height) + var(--stock-header-height, 41px));
         z-index: calc(var(--capa-pegajosa) - 1);
-    }
-
-    .stock-subgrupo-header:hover,
-    .stock-subgrupo-header:focus,
-    .stock-subgrupo-header:focus-visible {
-        background-color: var(--bg-main);
-        background-image: linear-gradient(var(--table-hover-bg), var(--table-hover-bg));
     }
 
     .stock-subgrupo-header:focus-visible {
@@ -555,12 +546,14 @@
     }
 
     .stock-cat-orden-btn:hover {
-        color: var(--ui-body-color);
+        color: var(--ui-primary);
     }
 
+    /* Listas y tarjetas de Catálogos: fondo de tarjeta limpio (como los modales de detalle), hover de tabla en los ítems
+       (elementos) y azul en las cabeceras de grupo (encabezados: interaccion.css, «ENCABEZADOS») */
     .stock-cat-lista-card {
-        border: 1px solid var(--ui-border-color);
-        background: var(--dropdown-item-hover);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-card);
         border-radius: var(--radio-medio);
         overflow: hidden;
     }
@@ -570,10 +563,9 @@
         align-items: center;
         justify-content: space-between;
         padding: 9px 14px;
-        border-bottom: 1px solid var(--ui-border-color-translucent);
+        border-bottom: 1px solid var(--border-color);
         gap: var(--esp-3);
-        background: transparent;
-        transition: background-color var(--dur-fast) ease;
+        background-color: transparent;
     }
 
     .stock-cat-item:last-child {
@@ -581,7 +573,7 @@
     }
 
     .stock-cat-item:hover {
-        background: var(--dropdown-item-hover);
+        background-color: var(--table-hover-bg);
     }
 
     .stock-cat-item-izq {
@@ -670,8 +662,8 @@
     }
 
     .stock-cat-card-grupo {
-        border: 1px solid var(--ui-border-color);
-        background: var(--dropdown-item-hover);
+        border: 1px solid var(--border-color);
+        background-color: var(--bg-card);
         border-radius: var(--radio-medio);
         margin-bottom: var(--esp-3);
         overflow: hidden;
@@ -683,15 +675,10 @@
         align-items: center;
         justify-content: space-between;
         padding: 10px 14px;
-        background: rgba(var(--ui-emphasis-color-rgb), 0.03);
+        background-color: transparent;
         cursor: pointer;
         user-select: none;
         gap: var(--esp-3);
-        transition: background-color var(--dur-fast) ease;
-    }
-
-    .stock-cat-header-grupo:hover {
-        background: rgba(var(--ui-emphasis-color-rgb), 0.05);
     }
 
     .stock-cat-grupo-izq {
@@ -707,9 +694,9 @@
 
     .stock-cat-chevron {
         display: inline-block;
-        transition: transform var(--dur-base) ease;
+        transition: transform var(--dur-base) ease, color var(--dur-fast) ease;
         font-size: var(--texto-xs);
-        color: var(--ui-secondary-color);
+        color: inherit;
         flex-shrink: 0;
     }
 
@@ -727,13 +714,13 @@
     }
 
     .stock-cat-cuerpo-grupo {
-        border-top: 1px solid var(--ui-border-color-translucent);
+        border-top: 1px solid var(--border-color);
     }
 
     .stock-cat-pie-grupo {
         padding: var(--esp-2) var(--esp-3);
-        background: var(--ui-tertiary-bg);
-        border-top: 1px solid var(--ui-border-color-translucent);
+        background-color: transparent;
+        border-top: 1px solid var(--border-color);
     }
 
     .stock-cat-btn-subgrupo {

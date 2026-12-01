@@ -9,6 +9,45 @@
         }
     }
 
+    /* ─── ENCABEZADOS de SGC: subgrupos de Activos, grupos de Catálogos y del detalle de stock, títulos de sección del panel
+       Estado. Como los de la suite (`th[data-sort]` en tablas.css, acordeón en acordeon.css, sección plegable en
+       transiciones.css): al pasar el cursor o con el foco de teclado el TEXTO pasa a azul con una transición de color, sin
+       fondo. Los ELEMENTOS (filas, ítems de una lista) llevan el hover normal de tabla (`--table-hover-bg`), instantáneo.
+       Un encabezado nuevo de SGC se suma acá. */
+    .stock-subgrupo-fila > .stock-subgrupo-celda,
+    .stock-subgrupo-header,
+    .stock-cat-grupo-izq,
+    .resumen-tipo-btn,
+    .resumen-seccion-toggle h6 {
+        transition: color var(--dur-fast) ease;
+    }
+    /* (la flecha de las secciones anima el color junto a su giro, en estado.css: acá no se pisa su `transition`) */
+
+    .stock-subgrupo-fila:hover .stock-subgrupo-celda,
+    .stock-subgrupo-fila:focus-visible .stock-subgrupo-celda,
+    .stock-subgrupo-header:hover,
+    .stock-subgrupo-header:focus-visible,
+    .stock-cat-header-grupo:hover .stock-cat-grupo-izq,
+    .stock-cat-header-grupo:focus-visible .stock-cat-grupo-izq,
+    tr.resumen-tipo:hover .resumen-tipo-btn,
+    .resumen-tipo-btn:focus-visible,
+    .resumen-seccion-toggle:hover h6,
+    .resumen-seccion-toggle:focus-visible h6,
+    .resumen-seccion-toggle:hover .resumen-seccion-chevron,
+    .resumen-seccion-toggle:focus-visible .resumen-seccion-chevron {
+        color: var(--ui-primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .stock-subgrupo-fila > .stock-subgrupo-celda,
+        .stock-subgrupo-header,
+        .stock-cat-grupo-izq,
+        .resumen-tipo-btn,
+        .resumen-seccion-toggle h6 {
+            transition: none;
+        }
+    }
+
     /* HOVER ÚNICO de todo lo clickeable que no es un botón: el relleno `--dropdown-item-hover` (el de las filas de Ajustes, las
        pestañas, los acordeones y las tablas: `--nav-hover` y `--table-hover-bg` son el mismo token). */
     .disp-etiqueta-abrible:not(td) {

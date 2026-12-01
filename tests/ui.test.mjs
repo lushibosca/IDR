@@ -6,7 +6,7 @@ import { cargarBloque, plano } from "./_bloque.mjs";
 
 const ui = cargarBloque("ui.js", "UI PURO", { Number, Math, String }, [
   "uiDuracionTransicion", "uiIndiceVecino", "uiPosicionDesplegable", "uiDebeCerrarDesplegable", "uiLeerOffset",
-  "uiPosicionFlotante", "uiTransformacionRecorrido", "uiReduceMovimiento", "uiCapasModal",
+  "uiPosicionFlotante", "uiTransformacionRecorrido", "uiReduceMovimiento", "uiCapasModal", "uiClicDentro",
 ]);
 
 test("uiDuracionTransicion: segundos y milisegundos, primer valor de la lista, inválidos = 0", () => {
@@ -131,4 +131,16 @@ test("uiCapasModal: el primero usa las capas del CSS; cada nivel sube dos con el
   assert.equal(ui.uiCapasModal(1, 0), null);
   assert.deepEqual(plano(ui.uiCapasModal(1, 1055)), { fondo: 1056, modal: 1057 });
   assert.deepEqual(plano(ui.uiCapasModal(2, 1055)), { fondo: 1058, modal: 1059 });
+});
+
+test("uiClicDentro: por el DOM de ahora o por el camino del evento (un ítem rearmado ya no está en el menú)", () => {
+  const hijo = { id: "item" };
+  const menu = { contains: (n) => n === hijo };
+  const rearmado = { id: "item-viejo" };                       // el clic lo quitó del menú: `contains` ya no lo ve
+  assert.equal(ui.uiClicDentro(menu, hijo, null), true);
+  assert.equal(ui.uiClicDentro(menu, rearmado, null), false);
+  assert.equal(ui.uiClicDentro(menu, rearmado, [rearmado, menu, { id: "body" }]), true);
+  assert.equal(ui.uiClicDentro(menu, rearmado, [rearmado, { id: "body" }]), false);
+  assert.equal(ui.uiClicDentro(menu, null, [menu]), false);
+  assert.equal(ui.uiClicDentro(null, hijo, [hijo]), false);
 });

@@ -784,16 +784,14 @@ function distribuirSecciones(porDefecto, guardado) {
     return resultado;
 }
 
-/**
- * Zona que contiene el punto (x, y), o null si cae entre zonas.
- * @param {{ zona: string, left: number, right: number, top: number, bottom: number }[]} rectsZonas
- * @returns {string|null}
- */
+const MARGEN_ZONA_VACIA_PX = 24;
+// Zona que contiene el punto (x, y), o null si cae entre zonas. Una zona vacía (alto 0, p. ej. «arriba» sin apartados) se
+// acepta en una franja alrededor de su línea: se puede volver a soltar allí sin expandirla ni correr lo demás.
+// `rectsZonas`: [{ zona, left, right, top, bottom }]
 function zonaEnPunto(rectsZonas, x, y) {
-    for (const r of rectsZonas) {
-        if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return r.zona;
-    }
-    return null;
+    const dentro = (r, m) => x >= r.left && x <= r.right && y >= r.top - m && y <= r.bottom + m;
+    return (rectsZonas.find(r => r.bottom > r.top && dentro(r, 0))
+        || rectsZonas.find(r => r.bottom <= r.top && dentro(r, MARGEN_ZONA_VACIA_PX)) || {}).zona ?? null;
 }
 
 /**

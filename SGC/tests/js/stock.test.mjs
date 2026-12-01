@@ -12,7 +12,7 @@ const comun = cargarBloque("comun.js", "VALOR INFORMADO PURO", { String }, ["uiV
 const { uiEsAtajoAltShift } = cargarBloque("comun.js", "MODO SELECCION PURO", { String }, ["uiEsAtajoAltShift"]);
 const { uiSiguienteOrden, uiCompararTexto, uiFormatoPorcentaje } = cargarBloque("comun-orden.js", "COMUN ORDEN PURO", { String, Number, Math },
   ["uiSiguienteOrden", "uiCompararTexto", "uiFormatoPorcentaje"]);
-const api = cargarBloque("stock-puro.js", "STOCK PURO", { String, Number, URL, Array, Object, Map, Set, Boolean, URLSearchParams, normalizarTextoBusqueda, tokenizarBusqueda, coincideTokenUbicacion, coincideTokenSemanticoEstado,
+const apiPuro = cargarBloque("stock-puro.js", "STOCK PURO", { String, Number, URL, Array, Object, Map, Set, Boolean, URLSearchParams, normalizarTextoBusqueda, tokenizarBusqueda, coincideTokenUbicacion, coincideTokenSemanticoEstado,
   ...comun, uiEsAtajoAltShift, uiSiguienteOrden, uiCompararTexto },
   ["stockRespuestaValida", "stockDispositivoValido", "stockValoresDeDispositivo", "stockPayload", "stockUrlPagina", "stockModelosSugeridos", "stockModeloParecido", "stockDistanciaTexto", "stockValoresUnicos",
     "stockEdificioDelCatalogo", "stockValoresDesdeEscaneo", "stockConciliacionValida", "stockConciliacionResumen",
@@ -20,7 +20,7 @@ const api = cargarBloque("stock-puro.js", "STOCK PURO", { String, Number, URL, A
     "stockHistorialTexto", "stockHistorialLinea", "stockHistorialValido", "stockEquipoMonitoreado", "stockMuestraGraficoDisponibilidad", "STOCK_EDIFICIO_NUEVO", "stockEtiquetas", "stockCondicionTexto",
     "stockMacTexto", "stockUbicacionTexto", "stockMarcaModelo", "stockFiltrar",
     "STOCK_AGRUPAMIENTOS", "stockTipoTexto", "stockEstadoEfectivo", "stockPisoPeso",
-    "stockGrupoDe", "stockAgruparBloques", "stockComparadorColumna", "STOCK_COLUMNAS_ORDEN", "stockOrdenColumnas", "stockSiguienteOrden", "stockIdGrupo", "stockSubsecciones",
+    "stockGrupoDe", "stockAgruparBloques", "stockCompararTexto", "stockRackTexto", "stockPuertoTexto", "stockIdGrupo", "stockSubsecciones",
     "STOCK_ND", "STOCK_ESTADOS", "stockCamaraDeDispositivo", "stockTarjetaDatos", "stockInsigniaLista",
     "stockCamaraRepresentante", "stockCatalogo", "stockEsCamara", "stockGrupoTexto", "stockCatalogoValido", "stockMotivoNoBorrarGrupo",
     "stockMotivoNoBorrarTipo", "stockMotivoNoMoverTipo", "stockVistoEn", "stockDatosEscaneo", "stockCampoBloqueadoPorEscaneo", "stockAvisoProduccion", "stockMensajeGuardado",
@@ -28,6 +28,12 @@ const api = cargarBloque("stock-puro.js", "STOCK PURO", { String, Number, URL, A
     "stockNormalizarDispositivo", "stockFormatearRegistro", "CAMPOS_LISTAR", "stockColumnasListarValidas", "stockEsAtajoListar",
     "stockHistorialCambio", "stockHistorialUrl", "stockHistorialRecienteValido", "stockHistorialElemento",
     "STOCK_ACCIONES", "STOCK_ORIGENES", "stockSubgrupoAMover", "TIPO_ARRASTRE_SUBGRUPO"]);
+// Las columnas de la lista viven en stock-columnas.js (se carga después de stock-puro.js y usa sus funciones)
+const { ocultosVigentes } = cargarBloque("comun.js", "VISIBILIDAD PURO", { Array, Set }, ["ocultosVigentes"]);
+const api = { ...apiPuro, ...cargarBloque("stock-columnas.js", "STOCK COLUMNAS PURO", { String, Array, Map, Set, JSON, RegExp,
+  ...apiPuro, uiSiguienteOrden, ocultosVigentes },
+  ["STOCK_COLUMNAS_ORDEN", "stockOrdenColumnas", "stockSiguienteOrden", "stockComparadorColumna", "STOCK_COLUMNA_IMAGEN",
+    "STOCK_COLUMNAS_TODAS", "stockColumnasVisibles", "stockOrdenTrasArrastre", "stockLineasTituloColumna"]) };
 
 // El reporte vive en su propio archivo (stock-reporte-puro.js) y usa los helpers de stock-puro.js y comun-orden.js
 const { stockEscHtml, stockReporteHtml } = cargarBloque("stock-reporte-puro.js", "STOCK REPORTE PURO",
@@ -851,7 +857,7 @@ test("ordenar la lista por columna: asc y desc, lo vacío siempre al final, y de
   const c = x("c", { modelo: "", mac: "aa:aa:aa:aa:aa:02", patrimonio: "P2" });    // sin modelo
   const ids = (col, dir) => plano(api.stockAgruparBloques([a, b, c], "ninguno", new Map(), null,
     api.stockComparadorColumna(col, dir, new Map()))[0].items.map(i => i.id));
-  assert.deepEqual([...api.STOCK_COLUMNAS_ORDEN.keys()], ["tipo", "mac", "modelo", "patrimonio", "ubicacion", "comentario"]);
+  assert.deepEqual([...api.STOCK_COLUMNAS_ORDEN.keys()], ["tipo", "mac", "modelo", "patrimonio", "ubicacion", "rack", "comentario"]);
   assert.deepEqual(ids("modelo", "asc"), ["a", "b", "c"], "natural (DS-2 antes que DS-10), el vacío al final");
   assert.deepEqual(ids("modelo", "desc"), ["b", "a", "c"], "invertido, y el vacío sigue al final");
   assert.deepEqual(ids("mac", "asc"), ["b", "c", "a"]);
@@ -902,14 +908,14 @@ test("gráfico de disponibilidad de la ficha: solo si se sondea y está en produ
 });
 
 test("stockOrdenColumnas: el orden elegido, sin repetidos ni desconocidas, y lo que falta al final en el de fábrica", () => {
-  const fabrica = ["tipo", "mac", "modelo", "patrimonio", "ubicacion", "comentario"];
+  const fabrica = ["tipo", "mac", "modelo", "patrimonio", "ubicacion", "rack", "comentario"];
   const o = (x) => plano(api.stockOrdenColumnas(x));
   assert.deepEqual(o(undefined), fabrica);
   assert.deepEqual(o(""), fabrica);
   assert.deepEqual(o("{no es json"), fabrica);
-  assert.deepEqual(o(["comentario", "mac"]), ["comentario", "mac", "tipo", "modelo", "patrimonio", "ubicacion"]);
-  assert.deepEqual(o('["modelo","tipo"]'), ["modelo", "tipo", "mac", "patrimonio", "ubicacion", "comentario"]);   // el JSON guardado
-  assert.deepEqual(o(["mac", "mac", "precio", "tipo", 3, null]), ["mac", "tipo", "modelo", "patrimonio", "ubicacion", "comentario"]);
+  assert.deepEqual(o(["comentario", "mac"]), ["comentario", "mac", "tipo", "modelo", "patrimonio", "ubicacion", "rack"]);
+  assert.deepEqual(o('["modelo","tipo"]'), ["modelo", "tipo", "mac", "patrimonio", "ubicacion", "rack", "comentario"]);   // el JSON guardado
+  assert.deepEqual(o(["mac", "mac", "precio", "tipo", 3, null]), ["mac", "tipo", "modelo", "patrimonio", "ubicacion", "rack", "comentario"]);
   assert.deepEqual(o({ tipo: 1 }), fabrica);
   assert.deepEqual(o([...fabrica].reverse()), [...fabrica].reverse());
 });
@@ -986,4 +992,51 @@ test("reporte HTML: los datos del equipo salen escapados en todas las columnas (
     assert.ok(!html.includes("<img"), html.slice(html.indexOf("<img") - 80, html.indexOf("<img") + 40));
     assert.ok(html.includes("&lt;img src=x onerror=alert(1)&gt;"));
   }
+});
+
+test("columnas de Activos: Rack / Puerto entre Ubicación y Comentario, con el rack a 4 dígitos y el puerto recortado", () => {
+  assert.deepEqual([...api.STOCK_COLUMNAS_ORDEN.keys()],
+    ["tipo", "mac", "modelo", "patrimonio", "ubicacion", "rack", "comentario"]);
+  assert.equal(api.stockRackTexto(" 10 "), "0010");
+  assert.equal(api.stockRackTexto("R-A"), "R-A");
+  assert.equal(api.stockRackTexto(null), "");
+  assert.equal(api.stockPuertoTexto("  Gi1/0/3 "), "Gi1/0/3");
+  assert.equal(api.stockPuertoTexto(undefined), "");
+  const con = (rack, puerto) => ({ id: rack || "x", instalacion: { rack, puerto } });
+  const lista = [con("12", "p2"), con("3", "p1"), con("", "")];
+  const ids = (dir) => plano([...lista].sort(api.stockComparadorColumna("rack", dir)).map(d => d.id));
+  assert.deepEqual(ids("asc"), ["3", "12", "x"], "numérico por los 4 dígitos; lo vacío al final");
+  assert.deepEqual(ids("desc"), ["12", "3", "x"]);
+});
+
+test("STOCK_COLUMNAS_TODAS: la imagen primera y después las ordenables, en el orden de fábrica", () => {
+  assert.deepEqual(plano(api.STOCK_COLUMNAS_TODAS), ["imagen", ...api.STOCK_COLUMNAS_ORDEN.keys()]);
+});
+
+test("stockColumnasVisibles: respeta el orden elegido, permite ocultar «imagen» y nunca deja la tabla sin columnas", () => {
+  const fabrica = [...api.STOCK_COLUMNAS_ORDEN.keys()];
+  const todas = plano(api.STOCK_COLUMNAS_TODAS);
+  assert.deepEqual(plano(api.stockColumnasVisibles(fabrica, ["comentario", "rack"])),
+    ["imagen", "tipo", "mac", "modelo", "patrimonio", "ubicacion"]);
+  assert.deepEqual(plano(api.stockColumnasVisibles(fabrica, ["imagen", "comentario"])),
+    ["tipo", "mac", "modelo", "patrimonio", "ubicacion", "rack"]);
+  assert.deepEqual(plano(api.stockColumnasVisibles(["rack", "mac"], ["tipo", "desconocida"])),
+    ["imagen", "rack", "mac", "modelo", "patrimonio", "ubicacion", "comentario"]);
+  assert.deepEqual(plano(api.stockColumnasVisibles(fabrica, todas)), todas, "todas ocultas = ninguna oculta");
+  assert.deepEqual(plano(api.stockColumnasVisibles(fabrica, null)), todas);
+});
+
+test("stockOrdenTrasArrastre: las columnas ocultas conservan su lugar al reordenar las visibles", () => {
+  const fabrica = ["tipo", "mac", "modelo", "patrimonio", "ubicacion", "rack", "comentario"];
+  assert.deepEqual(plano(api.stockOrdenTrasArrastre(fabrica,
+    ["modelo", "tipo", "patrimonio", "ubicacion", "rack", "comentario"])),
+  ["modelo", "mac", "tipo", "patrimonio", "ubicacion", "rack", "comentario"]);
+  assert.deepEqual(plano(api.stockOrdenTrasArrastre(fabrica, [...fabrica].reverse())), [...fabrica].reverse());
+  assert.deepEqual(plano(api.stockOrdenTrasArrastre(fabrica, null)), fabrica);
+});
+
+test("stockLineasTituloColumna: «A / B» en dos líneas; sin «/», una; vacío, ninguna", () => {
+  assert.deepEqual(plano(api.stockLineasTituloColumna("Rack / Puerto")), ["Rack", "Puerto"]);
+  assert.deepEqual(plano(api.stockLineasTituloColumna("Comentario")), ["Comentario"]);
+  assert.deepEqual(plano(api.stockLineasTituloColumna("")), []);
 });

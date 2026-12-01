@@ -83,6 +83,13 @@
         color: inherit;
         text-align: left;
         cursor: pointer;
+        transition: color var(--dur-fast) ease;
+    }
+
+    /* Un ENCABEZADO (como `th[data-sort]`, tablas.css): texto azul con transición de color, sin fondo */
+    .seccion-plegable-cab:hover,
+    .seccion-plegable-cab:focus-visible {
+        color: var(--ui-primary);
     }
 
     .seccion-plegable-chevron {
@@ -95,6 +102,7 @@
 
     @media (prefers-reduced-motion: reduce) {
         tr.fila-plegable>td,
+        .seccion-plegable-cab,
         .seccion-plegable-chevron {
             transition: none;
         }

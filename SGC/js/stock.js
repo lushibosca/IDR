@@ -50,6 +50,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     const CLAVE_SUBGRUPOS = 'cctv_stock_subgrupos_colapsados';
     const CLAVE_ORDEN = 'cctv_stock_orden';
     const CLAVE_COLUMNAS = 'cctv_stock_columnas';          // orden de las columnas de la lista (arreglo JSON)
+    const CLAVE_COLS_OCULTAS = 'cctv_stock_columnas_ocultas';   // columnas ocultas de la lista (arreglo JSON; del dispositivo)
 
     function leerSubgruposColapsados() {
         const guardados = (typeof storage !== 'undefined') ? storage.getJSON(CLAVE_SUBGRUPOS, []) : [];
@@ -68,6 +69,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     let criterio = leerCriterio();
     let modoVista = leerModoVista();
     let ordenColumnas = leerColumnas();                    // claves de las columnas de la lista, en su orden
+    let columnasOcultas = leerColumnasOcultas();           // claves ocultas (siempre queda al menos una visible)
     let [ordenColumna, ordenDir] = leerOrden();             // la columna de la lista por la que se ordena (o ninguna)
 
     function leerModoVista() {
@@ -146,6 +148,17 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     function leerColumnas() {
         return stockOrdenColumnas(typeof storage !== 'undefined' ? storage.get(CLAVE_COLUMNAS, '') : '');
     }
+    function leerColumnasOcultas() {
+        return ocultosVigentes(typeof storage !== 'undefined' ? storage.getJSON(CLAVE_COLS_OCULTAS, []) : [], STOCK_COLUMNAS_TODAS);
+    }
+    function renderMenuColumnas() {
+        stockPintarMenuColumnas(modoVista === 'lista', ordenColumnas, columnasOcultas, (id) => {
+            columnasOcultas = alternarOculto(columnasOcultas, id, STOCK_COLUMNAS_TODAS);
+            if (typeof preferencias !== 'undefined') preferencias.setLista(CLAVE_COLS_OCULTAS, columnasOcultas);
+            renderMenuColumnas();
+            if (datos) renderLista();
+        });
+    }
 
     function alternarOrden(columna) {
         if (!STOCK_COLUMNAS_ORDEN.has(columna)) return;
@@ -205,30 +218,19 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     // Chevron, título, contador y % sobre la vista actual de un subgrupo: iguales en lista y tarjetas
     function nodosSubgrupo(sub, totalVisible = sub.items.length) {
         const pct = uiInsigniaPorcentaje(sub.items.length, totalVisible, 'rounded-pill ms-1');
-        return [uiNodo('i', 'bi bi-chevron-down stock-subgrupo-chevron me-1'), uiNodo('span', 'fw-semibold text-main small', sub.titulo), uiNodo('span', 'badge rounded-pill bg-secondary ms-1', String(sub.items.length)), ...(pct ? [pct] : [])];
+        return [uiNodo('i', 'bi bi-chevron-down stock-subgrupo-chevron me-1'), uiNodo('span', 'fw-semibold small', sub.titulo), uiNodo('span', 'badge rounded-pill bg-secondary ms-1', String(sub.items.length)), ...(pct ? [pct] : [])];
     }
 
-    // Las columnas de la lista tal como las arma `renderFilaDispositivo` (la imagen y después estas, en este orden de fábrica);
-    // lo que cambia con el orden elegido es dónde se ponen sus celdas (`ordenarCeldas`) y sus encabezados
-    const COLUMNA_IMAGEN = { titulo: '', clase: 'col-stock-img' };
-    const COLUMNAS_LISTA = new Map([
-        ['tipo', { titulo: 'Tipo / Estado', clase: 'col-stock-tipo', orden: 'tipo' }],
-        ['mac', { titulo: 'MAC / Serie', clase: 'col-stock-mac', orden: 'mac' }],
-        ['modelo', { titulo: 'Modelo / Marca', clase: 'col-stock-mod', orden: 'modelo' }],
-        ['patrimonio', { titulo: 'Patrimonio / Firmware', clase: 'col-stock-pat', orden: 'patrimonio' }],
-        ['ubicacion', { titulo: 'Descripción / Ubicación', clase: 'col-stock-ubic', orden: 'ubicacion' }],
-        ['comentario', { titulo: 'Comentario', clase: 'col-stock-com', orden: 'comentario' }],
-    ]);
-
-    // Celdas de una fila (creadas en el orden de fábrica) en el orden de columnas elegido; la imagen sigue primera
-    function ordenarCeldas(tr) {
-        const fabrica = [...COLUMNAS_LISTA.keys()];
-        if (ordenColumnas.every((clave, i) => clave === fabrica[i])) return;
+    // Las celdas de una fila se crean en el orden de fábrica (`STOCK_COLUMNAS_TODAS`, stock-columnas.js); quedan solo las
+    // visibles, en el orden elegido
+    function ordenarCeldas(tr, visibles) {
+        const fabrica = STOCK_COLUMNAS_TODAS;
+        if (visibles.length === fabrica.length && visibles.every((clave, i) => clave === fabrica[i])) return;
         const celdas = [...tr.cells];
-        tr.append(celdas[0], ...ordenColumnas.map(clave => celdas[1 + fabrica.indexOf(clave)]));
+        tr.replaceChildren(...visibles.map(clave => celdas[fabrica.indexOf(clave)]));
     }
 
-    function renderFilaDispositivo(tbody, d, editable) {
+    function renderFilaDispositivo(tbody, d, editable, columnasVisibles) {
         const tr = tbody.insertRow();
         tr.dataset.stockId = d.id;
         tr.tabIndex = 0;
@@ -349,7 +351,9 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
             ubic.className = 'text-secondary text-nowrap';
         }
 
-        // 6. Comentario (máximo 2 líneas)
+        stockCeldaRack(celda(tr, '', 'col-stock-rack'), d, STOCK_ND);   // 6. Rack / Puerto
+
+        // 7. Comentario (máximo 2 líneas)
         const tdCom = celda(tr, '');
         const comTexto = [d.comentario, d.instalacion && d.instalacion.comentario].filter(Boolean).join(' | ');
         if (comTexto) {
@@ -362,7 +366,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
             tdCom.textContent = STOCK_ND;
             tdCom.className = 'text-secondary';
         }
-        ordenarCeldas(tr);
+        ordenarCeldas(tr, columnasVisibles);
     }
 
     // Pulsación larga (o Shift + clic) en el encabezado de un subgrupo: abre o cierra TODOS los del grupo (si el
@@ -381,33 +385,10 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         const tabla = document.createElement('table');
         tabla.className = 'table table-hover table-sm align-middle mb-0 small tabla-stock thead-pegajoso';
         const trh = tabla.createTHead().insertRow();
-        const columnas = [COLUMNA_IMAGEN, ...ordenColumnas.map(clave => COLUMNAS_LISTA.get(clave))];
-        function crearColgroup() {
-            const cg = document.createElement('colgroup');
-            for (const col of columnas) {
-                const colEl = document.createElement('col');
-                if (col.clase) colEl.className = col.clase;
-                cg.appendChild(colEl);
-            }
-            return cg;
-        }
+        const columnas = stockColumnasVisibles(ordenColumnas, columnasOcultas);   // claves visibles, en su orden
+        const crearColgroup = () => stockColgroup(columnas);
         tabla.appendChild(crearColgroup());
-        for (const col of columnas) {
-            const th = document.createElement('th');
-            th.textContent = col.titulo;
-            if (col.clase) th.className = col.clase;
-            if (col.orden) {                       // ordenable (como la tabla de Auditoría de video): flecha según el estado
-                const activa = ordenColumna === col.orden;
-                th.dataset.sort = col.orden;
-                th.title = 'Clic: ordenar. Mantené presionado y arrastrá: mover la columna';
-                th.tabIndex = 0;
-                th.setAttribute('role', 'columnheader');
-                th.setAttribute('aria-sort', activa ? (ordenDir === 'desc' ? 'descending' : 'ascending') : 'none');
-                th.append(' ', uiNodo('i', activa ? `bi ${ordenDir === 'desc' ? 'bi-arrow-down' : 'bi-arrow-up'} ms-1 text-primary`
-                    : 'bi bi-arrow-down-up ms-1 text-secondary opacity-50'));
-            }
-            trh.appendChild(th);
-        }
+        stockFilaEncabezados(trh, columnas, ordenColumna, ordenDir);
         const buscando = !!terminoBusquedaActual().trim();
 
         if (Array.isArray(subsecciones) && subsecciones.length > 0) {
@@ -457,7 +438,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
 
                 const tbodyInner = subTabla.createTBody();
                 for (const d of sub.items) {
-                    renderFilaDispositivo(tbodyInner, d, editable);
+                    renderFilaDispositivo(tbodyInner, d, editable, columnas);
                 }
 
                 subTablaWrap.appendChild(subTabla);
@@ -491,7 +472,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         } else {
             const tbody = tabla.createTBody();
             for (const d of items) {
-                renderFilaDispositivo(tbody, d, editable);
+                renderFilaDispositivo(tbody, d, editable, columnas);
             }
         }
 
@@ -732,7 +713,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         if (modoVista === 'tarjetas') {
             camaras = uiCamarasCargadas().map(cam => `${cam.ip_address}|${cam.mac_address}|${cam.nvr_name}|${cam.channel_id}`).join(';');
         }
-        return [firmaDatos, criterio, modoVista, `${ordenColumna}:${ordenDir}`, ordenColumnas.join(), terminoBusquedaActual(), campos ? [...campos].sort().join(',') : '*',
+        return [firmaDatos, criterio, modoVista, `${ordenColumna}:${ordenDir}`, ordenColumnas.join(), columnasOcultas.join(), terminoBusquedaActual(), campos ? [...campos].sort().join(',') : '*',
             camaras].join('\u0000');
     }
     function sincronizarControles() {
@@ -760,7 +741,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         firmaPintada = firmaRender(); favsRender = window.favoritosStockActivos();
         const editable = !!(datos && datos.editable);
         sincronizarControles();
-        renderMenuAgrupar();
+        renderMenuAgrupar(); renderMenuColumnas();
         const btnLista = $('stock-btn-vista-lista'), btnTarjetas = $('stock-btn-vista-tarjetas');
         if (btnLista) btnLista.classList.toggle('active', modoVista === 'lista');
         if (btnTarjetas) btnTarjetas.classList.toggle('active', modoVista === 'tarjetas');
@@ -775,7 +756,8 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         const sinAgrupar = criterio === 'ninguno';
         const abrirTodos = sinAgrupar && criterioPintado !== criterio;
         criterioPintado = criterio;
-        const comparador = ordenColumna ? stockComparadorColumna(ordenColumna, ordenDir, etiquetasTipo) : null;
+        const ordenActivo = ordenColumna && !columnasOcultas.includes(ordenColumna) ? ordenColumna : null;  // oculta: en pausa
+        const comparador = ordenActivo ? stockComparadorColumna(ordenActivo, ordenDir, etiquetasTipo) : null;
         const nuevosHijos = stockAgruparBloques(vis, criterio, etiquetasTipo, catalogo, comparador).map(g => {
             const id = stockIdGrupo(criterio, g.etiqueta, usados);
             const subsecciones = (criterio === 'edificio' || criterio === 'modelo-firmware' || criterio === 'tipo')
@@ -1632,19 +1614,20 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     }
     // Las preferencias de la persona traídas de otra PC: se releen y se repinta la lista
     function aplicarPreferenciasActivos() {
-        const antes = [criterio, modoVista, ordenColumna, ordenDir, ordenColumnas.join(), [..._subgruposColapsados].sort().join()].join('\u0000');
+        const antes = [criterio, modoVista, ordenColumna, ordenDir, ordenColumnas.join(), columnasOcultas.join(), [..._subgruposColapsados].sort().join()].join('\u0000');
         criterio = leerCriterio();
         modoVista = leerModoVista();
         [ordenColumna, ordenDir] = leerOrden();
         ordenColumnas = leerColumnas();
+        columnasOcultas = leerColumnasOcultas();
         _subgruposColapsados.clear();
         for (const id of leerSubgruposColapsados()) _subgruposColapsados.add(id);
         renderMenuAgrupar();
-        // una clave que llega sin cambiar nada (cada una de las cinco avisa por separado) no rearma la lista
-        const despues = [criterio, modoVista, ordenColumna, ordenDir, ordenColumnas.join(), [..._subgruposColapsados].sort().join()].join('\u0000');
+        // una clave que llega sin cambiar nada (cada una de las seis avisa por separado) no rearma la lista
+        const despues = [criterio, modoVista, ordenColumna, ordenDir, ordenColumnas.join(), columnasOcultas.join(), [..._subgruposColapsados].sort().join()].join('\u0000');
         if (datos && despues !== antes) renderLista({ animar: true });
     }
-    for (const clave of [CLAVE_AGRUPAR, CLAVE_MODO_VISTA, CLAVE_ORDEN, CLAVE_COLUMNAS, CLAVE_SUBGRUPOS]) {
+    for (const clave of [CLAVE_AGRUPAR, CLAVE_MODO_VISTA, CLAVE_ORDEN, CLAVE_COLUMNAS, CLAVE_COLS_OCULTAS, CLAVE_SUBGRUPOS]) {
         preferencias.alAplicar(clave, aplicarPreferenciasActivos);
     }
     uiAlCambiarMovil(aplicarPreferenciasActivos);              // girar el aparato: de tarjetas forzadas a la vista guardada y al revés
@@ -1775,7 +1758,8 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         clave: (th) => th.dataset.sort,
         ambito: (th) => th.parentElement,
         alGuardar: (th) => {
-            ordenColumnas = stockOrdenColumnas([...th.parentElement.querySelectorAll('th[data-sort]')].map(enc => enc.dataset.sort));
+            const visibles = [...th.parentElement.querySelectorAll('th[data-sort]')].map(enc => enc.dataset.sort);
+            ordenColumnas = stockOrdenTrasArrastre(ordenColumnas, visibles);   // las ocultas conservan su lugar
             if (typeof preferencias !== 'undefined') preferencias.setLista(CLAVE_COLUMNAS, ordenColumnas);
             if (datos) renderLista();
         },
@@ -1877,6 +1861,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         if (datos && tab.classList.contains('active')) renderLista({ animar: Boolean(e.detail?.animar) });
     });
     renderMenuAgrupar();
+    renderMenuColumnas();
     if (tab.classList.contains('active')) cargar();         // pestaña restaurada al recargar la página
     // Los datos cambiaron (otra pantalla, otra pestaña del navegador, una importación): se releen si ya se habían leído
     document.addEventListener('sgc:datos-cambiados', () => { if (datos) cargar(); });

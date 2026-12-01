@@ -27,14 +27,14 @@
     <link rel="stylesheet" href="../shared/ui/base.css?v=17">
     <link rel="stylesheet" href="../shared/ui/grilla.css?v=5">
     <link rel="stylesheet" href="../shared/idr-actualizacion.css">
-    <link rel="stylesheet" href="../shared/ui/componentes/transiciones.css?v=14">
-    <link rel="stylesheet" href="../shared/ui/componentes/tablas.css?v=14">
+    <link rel="stylesheet" href="../shared/ui/componentes/transiciones.css?v=15">
+    <link rel="stylesheet" href="../shared/ui/componentes/tablas.css?v=15">
     <link rel="stylesheet" href="../shared/ui/componentes/formularios.css?v=15">
     <link rel="stylesheet" href="../shared/ui/componentes/botones.css?v=15">
     <link rel="stylesheet" href="../shared/ui/componentes/desplegables.css?v=18">
     <link rel="stylesheet" href="../shared/ui/componentes/navegacion.css?v=27">
     <link rel="stylesheet" href="../shared/ui/componentes/tarjetas.css?v=11">
-    <link rel="stylesheet" href="../shared/ui/componentes/acordeon.css?v=18">
+    <link rel="stylesheet" href="../shared/ui/componentes/acordeon.css?v=19">
     <link rel="stylesheet" href="../shared/ui/componentes/insignias.css?v=13">
     <link rel="stylesheet" href="../shared/ui/componentes/alertas.css?v=8">
     <link rel="stylesheet" href="../shared/ui/componentes/progreso.css?v=9">
@@ -47,15 +47,15 @@
     <link rel="stylesheet" href="../shared/ui/fondo.css">
     <link rel="stylesheet" href="../shared/ui/ayuda.css">
     <link rel="stylesheet" href="css/app/estructura.css?v=41">
-        <link rel="stylesheet" href="css/app/estado.css?v=59">
+        <link rel="stylesheet" href="css/app/estado.css?v=60">
     <link rel="stylesheet" href="css/app/produccion.css?v=55">
     <link rel="stylesheet" href="css/app/auditoria.css?v=27">
-    <link rel="stylesheet" href="css/app/activos.css?v=49">
+    <link rel="stylesheet" href="css/app/activos.css?v=50">
     <link rel="stylesheet" href="css/app/favoritos.css?v=13">
     <link rel="stylesheet" href="css/app/ajustes.css?v=11">
     <link rel="stylesheet" href="css/app/animaciones.css?v=15">
-    <link rel="stylesheet" href="css/app/interaccion.css?v=9">
-    <link rel="stylesheet" href="css/app/detalle-movil.css?v=9">
+    <link rel="stylesheet" href="css/app/interaccion.css?v=10">
+    <link rel="stylesheet" href="css/app/detalle-movil.css?v=10">
     <link rel="stylesheet" href="css/app/barra-movil.css?v=7">
     <link rel="stylesheet" href="../shared/ui/utilidades.css?v=35">
     <link rel="stylesheet" href="../shared/vendor/fonts/inter.css">
@@ -278,10 +278,10 @@
                                         id="favoritos-toggle" role="button" tabindex="0" aria-expanded="true"
                                         aria-controls="favoritos-collapse"
                                         title="Alternar sección Favoritos (mantener presionado para reordenar)">
-                                        <h6 class="text-secondary mb-0 fw-bold text-uppercase tracking-wide"><i
+                                        <h6 class="mb-0 fw-bold text-uppercase tracking-wide"><i
                                                 class="bi bi-star me-2"></i>Favoritos
                                         </h6>
-                                        <i class="bi bi-chevron-down text-secondary ms-2 resumen-seccion-chevron"></i>
+                                        <i class="bi bi-chevron-down ms-2 resumen-seccion-chevron"></i>
                                     </div>
                                     <div class="resumen-seccion-acciones" id="favoritos-acciones">
                                         <div class="dropdown ms-2">
@@ -326,10 +326,10 @@
                                             id="canales-toggle" role="button" tabindex="0" aria-expanded="true"
                                             aria-controls="canales-collapse"
                                             title="Alternar sección Canales (mantener presionado para reordenar)">
-                                            <h6 class="text-secondary mb-0 fw-bold text-uppercase tracking-wide"><i
+                                            <h6 class="mb-0 fw-bold text-uppercase tracking-wide"><i
                                                     class="bi bi-hdd-network me-2"></i>Canales
                                             </h6>
-                                            <i class="bi bi-chevron-down text-secondary ms-2 resumen-seccion-chevron"></i>
+                                            <i class="bi bi-chevron-down ms-2 resumen-seccion-chevron"></i>
                                         </div>
                                         <div class="resumen-seccion-acciones" id="canales-acciones">
                                             <div class="dropdown ms-2">
@@ -420,10 +420,10 @@
                                             id="activos-toggle" role="button" tabindex="0" aria-expanded="true"
                                             aria-controls="activos-collapse"
                                             title="Alternar sección Activos (mantener presionado para reordenar)">
-                                            <h6 class="text-secondary mb-0 fw-bold text-uppercase tracking-wide"><i
+                                            <h6 class="mb-0 fw-bold text-uppercase tracking-wide"><i
                                                     class="bi bi-diagram-3 me-2"></i>Activos
                                             </h6>
-                                            <i class="bi bi-chevron-down text-secondary ms-2 resumen-seccion-chevron"></i>
+                                            <i class="bi bi-chevron-down ms-2 resumen-seccion-chevron"></i>
                                         </div>
                                         <div class="resumen-seccion-acciones"
                                             id="activos-acciones">
@@ -869,6 +869,15 @@
                         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                             <h6 class="mb-0"><i class="bi bi-box-seam me-2"></i> Dispositivos</h6>
                             <div class="d-flex flex-wrap align-items-center gap-2" id="stock-opciones">
+                                <div class="dropdown solo-escritorio" id="stock-columnas-wrap">
+                                    <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                        id="stock-columnas" data-ui-toggle="dropdown" data-ui-auto-close="outside"
+                                        aria-expanded="false" title="Elegir columnas visibles">
+                                        <i class="bi bi-sliders me-1"></i> Columnas
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end" id="stock-columnas-menu"
+                                        aria-labelledby="stock-columnas"></ul>
+                                </div>
                                 <div class="dropdown">
                                     <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle"
                                         id="stock-agrupar" data-ui-toggle="dropdown" aria-expanded="false">
@@ -2289,7 +2298,7 @@
     </div>
 
     <!-- Componentes propios (pestañas, modales, desplegables): reemplazan al JS de Bootstrap -->
-    <script src="../shared/ui/js/ui.js?v=14"></script>
+    <script src="../shared/ui/js/ui.js?v=15"></script>
     <script src="../shared/ui/js/gestos.js"></script>
     <script src="../shared/ui/js/panel.js" data-clave-colapsado="sgc2/cctv:sidebar_collapsed" data-clave-posicion="sgc2/cctv:sidebar_posicion" data-busqueda-propia></script>
     <script src="../shared/ui/js/panel-mover.js"></script>
@@ -2304,7 +2313,7 @@
     <script src="js/datos-puro.js?v=3"></script>
     <script src="js/historial-puro.js"></script>
     <script src="js/api-local.js?v=7"></script>
-    <script src="js/comun.js?v=61"></script>
+    <script src="js/comun.js?v=62"></script>
     <script src="js/comun-orden.js?v=1"></script>
     <script src="js/doble-toque.js?v=1"></script>
         <script src="../shared/ui/js/atras-modales.js?v=1"></script>
@@ -2312,7 +2321,7 @@
     <script src="js/sesion-local.js?v=1"></script>
     <script src="js/selector.js?v=2"></script>
     <script src="js/produccion.js?v=69"></script>
-    <script src="js/resumen.js?v=82"></script>
+    <script src="js/resumen.js?v=83"></script>
     <script src="js/resumen-distribucion.js?v=4"></script>
     <script src="js/resumen-participacion.js?v=3"></script>
     <script src="js/resumen-detalle.js?v=1"></script>
@@ -2322,9 +2331,10 @@
     <script src="js/atajos.js?v=31"></script>
     <script src="../shared/ui/js/ayuda.js"></script>
     <script src="../shared/ui/js/fondo.js"></script>
-    <script src="js/stock-puro.js?v=8"></script>
+    <script src="js/stock-puro.js?v=9"></script>
     <script src="js/stock-reporte-puro.js?v=3"></script>
-    <script src="js/stock.js?v=134"></script>
+    <script src="js/stock-columnas.js?v=1"></script>
+    <script src="js/stock.js?v=135"></script>
     <script src="js/stock-listar.js?v=11"></script>
     <script src="js/stock-catalogos.js?v=14"></script>
     <script src="js/stock-seleccion.js?v=17"></script>

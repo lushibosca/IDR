@@ -96,9 +96,11 @@
         }
     }
 
+    /* Un grupo es un ENCABEZADO (como `th[data-sort]`, tablas.css): texto azul, sin fondo (el color ya se anima con
+       `--ui-accordion-transition`) */
     .accordion-button:hover {
         z-index: 2;
-        background-color: var(--table-hover-bg);
+        color: var(--ui-primary);
     }
 
     .accordion-button:focus {
@@ -108,6 +110,7 @@
 
     /* Aro de foco por teclado adentro del botón (con el contorno de afuera, el borde redondeado del grupo y los vecinos lo recortaban) */
     .accordion-button:focus-visible {
+        color: var(--ui-primary);
         outline: var(--foco-contorno);
         outline-offset: -2px;
     }
@@ -168,10 +171,6 @@
     .accordion-limpio .accordion-body {
         background-color: transparent;
         border: none;
-    }
-
-    .accordion-limpio .accordion-button:hover {
-        background-color: var(--table-hover-bg);
     }
 
     /* ─── Solo acordeones: cerrado no debe dejar padding ni borde visibles */

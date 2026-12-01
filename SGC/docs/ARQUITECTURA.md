@@ -65,6 +65,12 @@ Cada capa solo usa las de arriba. `app.js` es el eje histórico (heredado de cct
 
 `stock-puro.js` (puras de la pestaña Stock) se carga antes que `stock.js`; los hijos `stock-*.js` y `produccion-*.js`
 comparten con su padre por un objeto global (`window.StockNucleo`) y el hijo no depende de que el padre lo conozca.
+`stock-columnas.js` (entre `stock-reporte-puro.js` y `stock.js`, que lo usa) tiene las columnas de la lista de Activos:
+cuáles hay y su orden (`STOCK_COLUMNAS_ORDEN`, «Rack / Puerto» incluida, con `stockRackTexto`/`stockPuertoTexto` de
+`stock-puro.js`), cuáles se ven (menú «Columnas», solo en la vista de lista: `uiMenuVisibilidad`, clave del dispositivo
+`cctv_stock_columnas_ocultas`, también la imagen; queda al menos una), el orden al arrastrar (una oculta conserva su lugar:
+`stockOrdenTrasArrastre`; ordenar por una oculta queda en pausa) y el armado de `<colgroup>`, encabezados («A / B» en dos
+líneas) y la celda Rack / Puerto. No depende de `stock.js`.
 
 ### Vista móvil (< 768 px)
 El esqueleto (panel lateral, buscador, barra móvil, Ajustes) y sus scripts (`ui.js`, `atras-modales.js`, `busqueda-movil.js`,

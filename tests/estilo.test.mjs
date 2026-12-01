@@ -30,7 +30,7 @@ const JS_UI = archivos("shared/ui/js", ".js");
 const CSS_UI = archivos("shared/ui", ".css");
 
 // ─── JS compartido: mismas normas que SGC (SGC/tests/js/arquitectura.test.mjs)
-const TOPES = { "shared/ui/js/ui.js": 761 };      // ya lo pasaba al moverlo de SGC: no puede crecer
+const TOPES = { "shared/ui/js/ui.js": 760 };      // ya lo pasaba al moverlo de SGC: no puede crecer
 
 test("shared/ui/js: tope de 500 líneas (o el congelado)", () => {
   const pasados = JS_UI.map((f) => [f, leer(f).split("\n").length - 1]).filter(([f, n]) => n > (TOPES[f] ?? 500));

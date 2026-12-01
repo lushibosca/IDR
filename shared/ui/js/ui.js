@@ -66,13 +66,10 @@ function uiPosicionDesplegable(ref, menu, ventana, opciones = {}) {
     return { x: Math.round(x), y: Math.round(y), lado, posicion: `${lado}-${alinear}` };
 }
 
-/**
- * ¿Un clic (o un Tab que soltó el foco) cierra este menú abierto? Reglas de `data-ui-auto-close`:
- * 'true' (por defecto) cierra con clics dentro y fuera, 'outside' solo fuera, 'inside' solo dentro, 'false' nunca.
- * El clic en su propio botón no cuenta (lo maneja el botón), ni el que cae en un campo de formulario del menú ni en una parte
- * del menú que no es un botón o enlace (encabezado, separador, margen: `enItem === false`).
- * @param {{autoCierre: string, enBoton: boolean, enMenu: boolean, etiqueta: string, enItem?: boolean}} c
- */
+// ¿Un clic (o un Tab que soltó el foco) cierra este menú abierto? Reglas de `data-ui-auto-close`: 'true' (por defecto)
+// cierra con clics dentro y fuera, 'outside' solo fuera, 'inside' solo dentro, 'false' nunca. El clic en su propio botón no
+// cuenta (lo maneja el botón), ni el que cae en un campo de formulario del menú ni en una parte del menú que no es un botón
+// o enlace (encabezado, separador, margen: `enItem === false`). `c`: {autoCierre, enBoton, enMenu, etiqueta, enItem?}.
 function uiDebeCerrarDesplegable(c) {
     if (c.enBoton) return false;
     const regla = ['true', 'false', 'inside', 'outside'].includes(c.autoCierre) ? c.autoCierre : 'true';
@@ -84,11 +81,7 @@ function uiDebeCerrarDesplegable(c) {
     return true;
 }
 
-/**
- * Lee `data-ui-offset` ("desplazamiento,distancia" en px). Inválido o ausente = [0, 2].
- * @param {string|null|undefined} texto
- * @returns {[number, number]}
- */
+// Lee `data-ui-offset` ("desplazamiento,distancia" en px) -> [número, número]. Inválido o ausente = [0, 2].
 function uiLeerOffset(texto) {
     const partes = String(texto || '').split(',').map((p) => Number(p.trim()));
     if (partes.length !== 2 || !partes.every(Number.isFinite)) return [0, 2];
@@ -127,6 +120,11 @@ function uiCapasModal(nivel, base) {
     const b = Math.floor(Number(base));
     if (!(n >= 1) || !(b > 0)) return null;
     return { fondo: b + 2 * n - 1, modal: b + 2 * n };
+}
+// ¿El clic (`destino`) cayó dentro de `contenedor` (botón o menú de un desplegable)? Por el DOM de ahora o por el camino del
+// evento (`camino` = `composedPath()`: lo recuerda aunque el clic haya rearmado y quitado el nodo, p. ej. uiMenuVisibilidad).
+function uiClicDentro(contenedor, destino, camino) {
+    return Boolean(contenedor && destino && (contenedor.contains(destino) || (Array.isArray(camino) && camino.includes(contenedor))));
 }
 // ==== UI PURO END ====
 
@@ -612,13 +610,14 @@ const UI = (() => {
     }
 
     function cerrarDesplegables(e) {
+        const camino = e && typeof e.composedPath === 'function' ? e.composedPath() : null;
         for (const boton of botonesAbiertos()) {
             const menu = menuDe(boton);
             const destino = e && e.target instanceof Node ? e.target : null;
             const cerrar = uiDebeCerrarDesplegable({
                 autoCierre: boton.getAttribute('data-ui-auto-close') || 'true',
-                enBoton: Boolean(destino && boton.contains(destino)),
-                enMenu: Boolean(destino && menu.contains(destino)),
+                enBoton: uiClicDentro(boton, destino, camino),
+                enMenu: uiClicDentro(menu, destino, camino),
                 etiqueta: destino && destino.tagName,
                 enItem: Boolean(destino && destino.closest && destino.closest('button, a, [role="menuitem"], .dropdown-item')),
             });

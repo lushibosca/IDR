@@ -75,7 +75,9 @@
         color: var(--color-texto);
     }
 
-    /* Encabezados de tabla ordenables (Activos, Detalle de Stock, tablas de la suite) */
+    /* Encabezados de tabla ordenables (Activos, Detalle de Stock, tablas de la suite). Como todo ENCABEZADO de la suite
+       (grupos de acordeón, secciones plegables): texto azul con transición de color, sin fondo; los ELEMENTOS (filas,
+       ítems) llevan el hover normal de tabla (`--table-hover-bg`), instantáneo. */
     .table thead th[data-sort] {
         cursor: pointer;
         user-select: none;
@@ -133,16 +135,42 @@
         background-color: var(--table-hover-bg);
     }
 
+    .tabla-stock thead th {
+        padding-top: var(--esp-2);
+        padding-bottom: var(--esp-2);
+    }
+
+    /* Encabezado «A / B» en dos líneas (la de abajo atenuada) con la flecha de orden al lado (stock-columnas.js) */
+    .stock-th-contenido {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .stock-th-lineas {
+        display: inline-flex;
+        flex-direction: column;
+        line-height: 1.2;
+    }
+
+    .stock-th-sub {
+        opacity: 0.7;
+        font-weight: 500;
+    }
+
     .tabla-stock .col-stock-img { width: 5%; }
-    .tabla-stock .col-stock-tipo { width: 13%; }
-    .tabla-stock .col-stock-mac { width: 15%; }
-    .tabla-stock .col-stock-mod { width: 15%; }
+    .tabla-stock .col-stock-tipo { width: 12%; }
+    .tabla-stock .col-stock-mac { width: 14%; }
+    .tabla-stock .col-stock-mod { width: 14%; }
     .tabla-stock .col-stock-pat {
-        width: 16%;
+        width: 14%;
         white-space: nowrap;
     }
-    .tabla-stock .col-stock-ubic { width: 21%; }
-    .tabla-stock .col-stock-com { width: 15%; }
+    .tabla-stock .col-stock-ubic { width: 18%; }
+    .tabla-stock .col-stock-rack {
+        width: 10%;
+        white-space: nowrap;
+    }
+    .tabla-stock .col-stock-com { width: 13%; }
 
     /* Miniatura de la lista: una columna angosta, la imagen entra en una caja chica y centrada */
     .tabla-stock .col-stock-img {

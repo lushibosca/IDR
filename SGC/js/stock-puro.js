@@ -192,6 +192,17 @@ function stockMacTexto(mac) {
     return mac ? String(mac).toUpperCase() : '';
 }
 
+// Rack normalizado: numérico a 4 dígitos («10» -> «0010»); el resto recortado (o '' si falta)
+function stockRackTexto(rack) {
+    const raw = rack ? String(rack).trim() : '';
+    return /^\d+$/.test(raw) ? raw.padStart(4, '0') : raw;
+}
+
+// Puerto de switch recortado (o '' si falta)
+function stockPuertoTexto(puerto) {
+    return puerto ? String(puerto).trim() : '';
+}
+
 function stockUbicacionTexto(inst) {
     if (!inst) return '';
     const partes = [];
@@ -411,48 +422,6 @@ function stockOrdenInterno(criterio) {
         return (a, b) => stockCompararTexto(a.firmware || STOCK_SIN, b.firmware || STOCK_SIN) || base(a, b);
     }
     return base;
-}
-
-// Columnas ordenables de la lista de Activos: clave del encabezado -> los dos textos de su celda (el principal y el de abajo,
-// que desempata). Lo vacío va siempre al final, en cualquier sentido.
-const STOCK_COLUMNAS_ORDEN = new Map([
-    ['tipo', (d, etiquetas) => [stockTipoTexto(d, etiquetas), stockCondicionTexto(d.condicion)]],
-    ['mac', (d) => [d.mac || '', d.serie || '']],
-    ['modelo', (d) => [d.modelo || '', d.marca || '']],
-    ['patrimonio', (d) => [d.patrimonio || '', d.firmware || '']],
-    ['ubicacion', (d) => [(d.instalacion && (d.instalacion.descripcion || d.instalacion.ip)) || '',
-        d.instalacion ? stockUbicacionTexto(d.instalacion) : '']],
-    ['comentario', (d) => [[d.comentario, d.instalacion && d.instalacion.comentario].filter(Boolean).join(' | '), '']],
-]);
-
-// Orden de las columnas de la lista de Activos (la imagen siempre va primera y no se mueve): lo que eligió la persona
-// (arreglo, o su JSON guardado) y, lo que no nombra o repite, en el orden de fábrica. Siempre devuelve todas, una vez.
-function stockOrdenColumnas(guardado) {
-    let lista = guardado;
-    if (typeof lista === 'string') {
-        try { lista = JSON.parse(lista); } catch (e) { lista = []; }
-    }
-    const claves = [...STOCK_COLUMNAS_ORDEN.keys()];
-    const elegidas = Array.isArray(lista) ? lista.filter((c, i) => claves.includes(c) && lista.indexOf(c) === i) : [];
-    return [...elegidas, ...claves.filter(c => !elegidas.includes(c))];
-}
-
-// Siguiente orden al tocar una columna: sin orden -> asc -> desc -> sin orden (vuelve al orden natural)
-function stockSiguienteOrden(columnaActual, dirActual, columna) {
-    return uiSiguienteOrden(columnaActual, dirActual, columna, STOCK_COLUMNAS_ORDEN);
-}
-
-// Comparador de una columna (`dir`: 'asc' | 'desc'), o null si la columna no se ordena
-function stockComparadorColumna(columna, dir, etiquetasTipo = new Map()) {
-    const claves = STOCK_COLUMNAS_ORDEN.get(columna);
-    if (!claves) return null;
-    const signo = dir === 'desc' ? -1 : 1;
-    return (a, b) => {
-        const [a1, a2] = claves(a, etiquetasTipo);
-        const [b1, b2] = claves(b, etiquetasTipo);
-        if (!a1 !== !b1) return a1 ? -1 : 1;
-        return signo * (stockCompararTexto(a1, b1) || stockCompararTexto(a2, b2));
-    };
 }
 
 // [{ etiqueta, items }] en el orden de los acordeones; `comparador` (opcional) ordena lo de adentro de cada grupo
@@ -982,9 +951,8 @@ function stockNormalizarDispositivo(dispositivo, camara = null, etiquetasTipo = 
             ? String((dispositivo.instalacion && (dispositivo.instalacion.descripcion || dispositivo.instalacion.ip))
                 || dispositivo.descripcion || dispositivo.modelo || '').trim()
             : '');
-    const rackRaw = inst.rack ? String(inst.rack).trim() : '';
-    const rack = /^\d+$/.test(rackRaw) ? rackRaw.padStart(4, '0') : rackRaw;
-    const puerto = inst.puerto ? String(inst.puerto).trim() : '';
+    const rack = stockRackTexto(inst.rack);
+    const puerto = stockPuertoTexto(inst.puerto);
     const edificio = inst.edificio ? String(inst.edificio).trim() : '';
     const piso = inst.piso ? String(inst.piso).trim() : '';
     const grupo = dispositivo ? (stockGrupoTexto(dispositivo, catalogo) || '') : '';

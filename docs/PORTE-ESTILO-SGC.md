@@ -90,6 +90,13 @@ Orden de los `<link>` en una app: `tokens`, `base`, `grilla`, `../shared/idr-act
 `tests/estilo.test.mjs` contra todas las apps de `tests/_apps.mjs` (una clase cuenta como usada si la usa al menos una app
 portada), además de los tests de CSS de SGC (`SGC/tests/js/css_limpio.test.mjs`, `clases_css.test.mjs`).
 
+**Hover de encabezados y de elementos (toda la suite):** un ENCABEZADO (columna ordenable `th[data-sort]` en `tablas.css`,
+grupo de acordeón en `acordeon.css`, sección plegable en `transiciones.css`, y los propios de cada app) pasa su texto a
+azul (`--ui-primary`) con una transición de color y sin fondo, al pasar el cursor y con el foco de teclado. Un ELEMENTO
+(fila, ítem de una lista) lleva el hover normal de tabla (`--table-hover-bg`), instantáneo. Los encabezados propios de una
+app van juntos en su `interaccion.css` (SGC: bloque «ENCABEZADOS») y su texto no lleva una utilidad de color
+(`.text-secondary` le gana al hover por la capa `utilidades`: el color de reposo va en su CSS).
+
 **Scripts comunes (`shared/ui/js/`)**, todos globales clásicos, ≤ 500 líneas, sin `innerHTML`, lógica pura en bloques `// ==== X PURO ====`:
 - `arranque.js` (`<head>`): tema de la suite, «reducir animaciones», lugar y plegado del panel antes de pintar; claves por atributos
   (`data-prefijo`, `data-clave-*`, `data-valor-*`). `apariencia.js`: interruptores de Ajustes y `[data-idr-tema-alternar]`; emite `idr:tema` e `idr:movimiento`.

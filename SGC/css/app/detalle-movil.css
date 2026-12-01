@@ -94,14 +94,9 @@
         :where(#tabla-detalle-capacidad, #tabla-detalle-pantallas) tr > :nth-child(4)::before { content: "Disponibles"; }
         #tabla-detalle-capacidad tr > :nth-child(5)::before { content: "% total"; }
 
-        /* Los modelos de un tipo: sub-tarjetas más claras y con sangría; plegados no ocupan lugar */
+        /* Los modelos de un tipo: sub-tarjetas con sangría (mismo fondo de tarjeta que el resto); plegados no ocupan lugar */
         .modal-detalle-tipos tbody tr.resumen-modelo {
             margin-left: var(--esp-4);
-            background-color: var(--table-hover-bg);
-        }
-
-        .modal-detalle-tipos tbody tr.resumen-modelo > td {
-            background-color: transparent;
         }
 
         /* Abrir y cerrar un tipo anima la tarjeta del modelo como el acordeón de Activos y Producción: el alto (max-height), el

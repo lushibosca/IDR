@@ -567,12 +567,14 @@
         cursor: pointer;
     }
 
-    .resumen-tipo-btn[aria-expanded="true"] .resumen-tipo-chevron {
-        transform: rotate(90deg);
+    /* Grupos del detalle de stock: sin fondo gris de fila (son encabezados: interaccion.css, «ENCABEZADOS»); los modelos
+       llevan el hover de tabla, sin fondo gris fijo */
+    tr.resumen-tipo > td {
+        background-color: transparent;
     }
 
-    .resumen-modelo > td {
-        background-color: var(--table-hover-bg);
+    .resumen-tipo-btn[aria-expanded="true"] .resumen-tipo-chevron {
+        transform: rotate(90deg);
     }
 
     .resumen-modelo-nombre {
@@ -606,13 +608,6 @@
 
     .dashboard-zona {
         min-width: 0;
-    }
-
-    /* Durante el arrastre toda zona es un destino visible, aunque no tenga ninguna sección */
-    .resumen-arrastrando-activo .dashboard-zona {
-        min-height: 3.5rem;
-        border: 2px dashed var(--ui-border-color);
-        border-radius: var(--ui-border-radius);
     }
 
     /* Monitoreo: tres chips en fila si la zona es ancha (cada uno necesita ~280 px: con menos quedaban comprimidos); apilados, cada uno
@@ -671,13 +666,15 @@
         display: none;
     }
 
-    .resumen-seccion-toggle:hover h6,
-    .resumen-seccion-toggle:hover .resumen-seccion-chevron {
-        color: var(--color-texto);
+    /* Título y flecha de una sección del panel: en el color suave (sin `.text-secondary`, que como utilidad le ganaba al
+       hover). Hover: interaccion.css, «ENCABEZADOS» */
+    .resumen-seccion-toggle h6,
+    .resumen-seccion-chevron {
+        color: var(--color-texto-suave);
     }
 
     .resumen-seccion-chevron {
-        transition: transform var(--dur-base) ease;
+        transition: transform var(--dur-base) ease, color var(--dur-fast) ease;
     }
 
     .resumen-seccion-toggle[aria-expanded="false"] .resumen-seccion-chevron {
