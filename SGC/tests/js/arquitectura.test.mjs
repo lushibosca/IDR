@@ -18,7 +18,7 @@ const TOPES = {
   "animaciones.js": 653,
   "app.js": 1583,
   "busqueda.js": 525,
-  "comun.js": 1786,
+  "comun.js": 1778,
   "datos-puro.js": 1242,
   "favoritos.js": 501,
   "produccion.js": 1618,

@@ -132,7 +132,7 @@ let modoVistaProduccion = leerModoVistaProduccion();
 
 function leerModoVistaProduccion() {
     const guardado = storage.get(CLAVE_MODO_VISTA_PRODUCCION, 'tarjetas');
-    if (guardado === 'lista' && uiEsMovil()) return 'tarjetas';      // la lista no entra en un celular (queda guardada para la PC)
+    if (guardado === 'lista' && IDRPantalla.movil()) return 'tarjetas';      // la lista no entra en un celular (queda guardada para la PC)
     return produccionVistaValida(guardado) ? guardado : 'tarjetas';
 }
 
@@ -172,7 +172,7 @@ function initModoVistaProduccion() {
     }
     document.getElementById('v-pills-produccion-tab')?.addEventListener('ui:pestana-mostrada', asegurarProduccionPintada);
 }
-uiAlCambiarMovil(() => {                                   // girar el aparato: de tarjetas forzadas a la vista guardada y al revés
+IDRPantalla.alCambiar(() => {                                   // girar el aparato: de tarjetas forzadas a la vista guardada y al revés
     const nuevo = leerModoVistaProduccion();
     if (nuevo === modoVistaProduccion) return;
     modoVistaProduccion = nuevo;
@@ -1273,7 +1273,7 @@ document.addEventListener('keydown', (ev) => {
     if (!uiEsAtajoAltShift(ev, 'v') || !document.getElementById('v-pills-produccion')?.classList.contains('active')) return;
     if (UI.modal.arriba()) return;
     let vista = produccionVistaSiguiente(modoVistaProduccion);
-    if (vista === 'lista' && uiEsMovil()) vista = produccionVistaSiguiente(vista);     // en el celular no hay lista
+    if (vista === 'lista' && IDRPantalla.movil()) vista = produccionVistaSiguiente(vista);     // en el celular no hay lista
     const siguiente = botonVistaProduccion(vista);
     if (!siguiente) return;
     ev.preventDefault();

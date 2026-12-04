@@ -33,7 +33,7 @@
         max-width: 62%;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 575.98px) {
         .modal-disp-val {
             width: 210px;
             flex: 0 0 210px;
@@ -182,7 +182,7 @@
         background-color: transparent;
     }
 
-    @media (max-width: 576px) {
+    @media (max-width: 575.98px) {
         .stock-cards-grid {
             grid-template-columns: minmax(0, 1fr);          /* `1fr` solo no baja del contenido y ensancha la página */
             gap: var(--esp-2);

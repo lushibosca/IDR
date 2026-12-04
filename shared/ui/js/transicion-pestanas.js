@@ -111,7 +111,7 @@ const MAX_NODOS_CLON_PESTANA = 350;       // alcanza para lo visible en pantalla
 
     const _ejeDeslizePestanas = () => {
         const pos = document.documentElement.getAttribute('data-panel-pos') || 'left';
-        return pos === 'top' || pos === 'bottom' || (window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches) ? 'x' : 'y';   // móvil: la barra va abajo
+        return pos === 'top' || pos === 'bottom' || IDRPantalla.movil() ? 'x' : 'y';   // móvil: la barra va abajo
     };
     const _keyframeDeslizar = (eje, px, opacidad) => ({
         transform: eje === 'x' ? `translateX(${px}px)` : `translateY(${px}px)`, opacity: opacidad });

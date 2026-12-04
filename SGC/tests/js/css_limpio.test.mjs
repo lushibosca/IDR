@@ -7,7 +7,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { hojasCss, reglas, clasesDe, clasesPosibles, leer, STATIC } from "./_css.mjs";
+import { hojasCss, reglas, clasesDe, clasesPosibles, leer, scriptsCompartidos, STATIC } from "./_css.mjs";
 
 const ESTRICTO = true;
 
@@ -114,4 +114,30 @@ test("css limpio: los selectores por #id no aumentan", () => {
     if (n > tope) pasados.push(`${hoja}: ${n} > ${tope} (usar una clase)`);
   }
   assert.deepEqual(pasados, []);
+});
+
+// Escala de breakpoints (la de Bootstrap, como en cctv): `min-width` N y `max-width` N - 0,02 px, así un ancho exacto
+// nunca cae en las dos reglas (576px en las dos lo hacía). Un número suelto (480px, 399.98px) es un corte que nadie más
+// respeta. Las @container son de cada componente: quedan afuera. En JS, el corte móvil/escritorio sale de
+// `IDRPantalla` (../shared/ui/js/pantalla.js), nunca de otro matchMedia con el número.
+const BREAKPOINTS_MIN = new Set([576, 768, 992, 1200, 1400]);
+const BREAKPOINTS_MAX = new Set([575.98, 767.98, 991.98, 1199.98]);
+
+test("css limpio: los breakpoints de CSS y JS salen de una sola escala", () => {
+  const fuera = [];
+  for (const hoja of hojas) {
+    for (const [, consulta] of leer(hoja).matchAll(/@media([^{]*)\{/g)) {
+      for (const [, lado, valor] of consulta.matchAll(/(min|max)-width:\s*([\d.]+)px/g)) {
+        if (!(lado === "min" ? BREAKPOINTS_MIN : BREAKPOINTS_MAX).has(Number(valor))) fuera.push(`${hoja}: ${consulta.trim()}`);
+      }
+    }
+  }
+  const scripts = [
+    ...fs.readdirSync(path.join(STATIC, "js")).filter((f) => f.endsWith(".js")).map((f) => `js/${f}`),
+    ...scriptsCompartidos().filter((f) => f.startsWith("../shared/ui/js/") && !f.endsWith("/pantalla.js")),
+  ];
+  for (const js of scripts) {
+    if (/matchMedia\(['"]\((?:min|max)-width/.test(leer(js))) fuera.push(`${js}: matchMedia con el número (usar IDRPantalla)`);
+  }
+  assert.deepEqual(fuera, []);
 });

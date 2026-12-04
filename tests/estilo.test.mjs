@@ -122,7 +122,7 @@ test("apps portadas: cargan la base (tokens primero, utilidades al final), el es
     const propias = hojas.filter((h) => !h.startsWith("../shared/"));
     assert.ok(propias.every((h) => hojas.indexOf(h) > hojas.indexOf("../shared/ui/esqueleto.css")
       && hojas.indexOf(h) < hojas.indexOf("../shared/ui/utilidades.css")), `${app}: sus hojas van entre el esqueleto y utilidades`);
-    for (const js of ["ui.js", "atras-modales.js", "busqueda-movil.js", "swipe-pestanas.js", "toast.js", "volver-arriba.js", "transicion-pestanas.js", "instalar.js", "ayuda.js", "ajustes-columnas.js", "fondo.js", "gestos.js", "panel.js", "panel-mover.js", "panel-etiquetas.js", "apariencia.js"]) {
+    for (const js of ["ui.js", "pantalla.js", "atras-modales.js", "busqueda-movil.js", "swipe-pestanas.js", "toast.js", "volver-arriba.js", "transicion-pestanas.js", "instalar.js", "ayuda.js", "ajustes-columnas.js", "fondo.js", "gestos.js", "panel.js", "panel-mover.js", "panel-etiquetas.js", "apariencia.js"]) {
       assert.ok(html.includes(`src="../shared/ui/js/${js}`), `${app}: falta ../shared/ui/js/${js}`);
     }
     assert.ok(html.includes('src="../shared/idr-tema.js"') && html.includes('src="../shared/idr-version.js"'), `${app}: tema y versión de la suite`);
@@ -311,7 +311,7 @@ test("barra superior: el nombre de la pestaña (panel oculto o móvil), más baj
   const fn = panel.slice(panel.indexOf("function actualizarTituloPestana"), panel.indexOf("function pintarPanelLateral"));
   assert.match(fn, /sidebar-collapsed/);
   assert.match(fn, /dataset\.etiqueta/);
-  assert.match(fn, /max-width: 767\.98px/, "en el móvil se ve siempre");
+  assert.match(fn, /IDRPantalla\.movil\(\)/, "en el móvil se ve siempre");
   assert.match(panel, /ui:pestana-mostrada/);
   assert.match(panel.slice(panel.indexOf("function pintarPanelLateral")), /actualizarTituloPestana\(\);/);
   assert.match(nav, /@media \(min-width: 768px\) \{\s*\.navbar \{\s*--ui-navbar-padding-y: var\(--esp-3\);/, "escritorio: un poco más baja");

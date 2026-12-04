@@ -619,16 +619,8 @@ function uiNumeroCanal(valor) {
 }
 // ==== VALOR INFORMADO PURO END ====
 
-// Vista móvil (< 768 px, el mismo corte que el CSS de estructura.css): solo Estado, Activos y Producción, en tarjetas y sin
-// Auditoría (docs/diseno/CSS-Y-UI.md). Una sola definición del corte para todo el front.
-function uiEsMovil() {
-    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767.98px)').matches;
-}
-/** Avisa `callback` cuando la pantalla cruza el corte móvil/escritorio (girar el aparato, achicar la ventana). */
-function uiAlCambiarMovil(callback) {
-    if (typeof window.matchMedia !== 'function') return;
-    window.matchMedia('(max-width: 767.98px)').addEventListener('change', callback);
-}
+// Vista móvil (< 768 px): solo Estado, Activos y Producción, en tarjetas y sin Auditoría (docs/diseno/CSS-Y-UI.md). El
+// corte es UNO para toda la suite: `IDRPantalla` (../shared/ui/js/pantalla.js).
 
 // ==== UI COMUN BEGIN ====
 // Andamiaje compartido por las pestañas a demanda (logs de servidores, auditoría de video y de cámara). Antes cada

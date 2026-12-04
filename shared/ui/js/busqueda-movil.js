@@ -27,7 +27,6 @@ function busquedaMovilCierraAlTocarFuera({ abierta, texto, tocoDentro }) {
     if (!boton || !campo || !caja) return;
     const raiz = document.documentElement;
     const CLASE = 'busqueda-movil-abierta';
-    const escritorio = window.matchMedia ? window.matchMedia('(min-width: 768px)') : null;
 
     const abierta = () => raiz.classList.contains(CLASE);
     function aplicar(evento) {
@@ -57,7 +56,7 @@ function busquedaMovilCierraAlTocarFuera({ abierta, texto, tocoDentro }) {
     }
 
     boton.addEventListener('click', () => aplicar('alternar'));
-    campo.addEventListener('focusin', () => { if (!abierta() && !(escritorio && escritorio.matches)) aplicar('abrir'); });
+    campo.addEventListener('focusin', () => { if (!abierta() && !IDRPantalla.escritorio()) aplicar('abrir'); });
     campo.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && abierta()) aplicar('cerrar');
         else if (e.key === 'Enter' && abierta()) campo.blur();     // la tecla «Buscar» baja el teclado y deja ver los resultados
@@ -70,6 +69,6 @@ function busquedaMovilCierraAlTocarFuera({ abierta, texto, tocoDentro }) {
             || !!t.closest('#search-filter-menu'));
         if (busquedaMovilCierraAlTocarFuera({ abierta: abierta(), texto: campo.value, tocoDentro })) aplicar('cerrar');
     });
-    if (escritorio) escritorio.addEventListener('change', () => { if (escritorio.matches && abierta()) aplicar('cerrar'); });
+    IDRPantalla.alCambiar(() => { if (IDRPantalla.escritorio() && abierta()) aplicar('cerrar'); });
     marcarTexto();
 })();

@@ -4,5 +4,5 @@
 
 /** ¿Se puede ampliar la imagen en esta pantalla? (ancho de escritorio, >= 768 px; sin matchMedia se asume que sí) */
 function uiAmpliarImagenPermitido() {
-    return !window.matchMedia || window.matchMedia('(min-width: 768px)').matches;
+    return !IDRPantalla.movil();
 }

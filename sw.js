@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idr-suite-v261204.0056';
+const CACHE_NAME = 'idr-suite-v261204.0059';
 const RUNTIME_CACHE = 'idr-runtime-261105.0300';
 
 const PRECACHE_URLS = [
@@ -166,6 +166,7 @@ const PRECACHE_URLS = [
   './shared/ui/js/mm.js',
   './shared/ui/js/swipe-pestanas.js',
   './shared/ui/js/ui.js',
+  './shared/ui/js/pantalla.js',
   './shared/ui/componentes/acordeon.css',
   './shared/ui/componentes/alertas.css',
   './shared/ui/componentes/botones.css',

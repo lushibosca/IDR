@@ -294,7 +294,7 @@ function actualizarTituloPestana() {
     const titulo = document.getElementById('navbar-pestana');
     if (!titulo) return;
     const col = document.getElementById('sidebar-col');
-    const movil = Boolean(window.matchMedia && window.matchMedia('(max-width: 767.98px)').matches);
+    const movil = IDRPantalla.movil();
     const activa = document.querySelector('#v-pills-tab .nav-link.active');
     const visible = movil || (col && col.classList.contains('sidebar-collapsed'));
     const texto = visible && activa ? (activa.dataset.etiqueta || '') : '';
@@ -304,7 +304,7 @@ function actualizarTituloPestana() {
 document.addEventListener('ui:pestana-mostrada', (e) => {
     if (e.target instanceof Element && e.target.closest('#v-pills-tab')) actualizarTituloPestana();
 });
-if (window.matchMedia) window.matchMedia('(max-width: 767.98px)').addEventListener('change', actualizarTituloPestana);
+IDRPantalla.alCambiar(actualizarTituloPestana);
 document.addEventListener('DOMContentLoaded', actualizarTituloPestana);
 
 function pintarPanelLateral(colapsado, { animar = true } = {}) {
@@ -370,7 +370,7 @@ function ubicarPanelEnEncabezado() {
     const barra = document.querySelector('.navbar > .container-fluid');
     const fila = document.getElementById('app-main-row');
     if (!col || !barra || !fila) return;
-    const enEncabezado = posicionPanelActual() === 'top' && window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
+    const enEncabezado = posicionPanelActual() === 'top' && IDRPantalla.escritorio();
     if (enEncabezado && col.parentElement !== barra) {
         barra.insertBefore(col, barra.querySelector(':scope > .d-flex'));
     } else if (!enEncabezado && col.parentElement !== fila) {
@@ -400,7 +400,7 @@ function ajustarEtiquetasPanel({ sinTransicion = false } = {}) {
     if (!col) return;
     const posicion = posicionPanelActual();
     const aplica = (posicion === 'top' || posicion === 'bottom') && !col.classList.contains('sidebar-collapsed')
-        && window.matchMedia && window.matchMedia('(min-width: 768px)').matches;
+        && IDRPantalla.escritorio();
     if (!aplica) {
         col.classList.remove(CLASE_ETIQUETAS_OCULTAS);
         return;
@@ -477,7 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (navbar) new ResizeObserver(actualizarAlturaNavbar).observe(navbar);
     }
     ubicarPanelEnEncabezado();
-    if (window.matchMedia) window.matchMedia('(min-width: 768px)').addEventListener('change', ubicarPanelEnEncabezado);
+    IDRPantalla.alCambiar(ubicarPanelEnEncabezado);
     // las etiquetas del panel (arriba / abajo) se ocultan si algo no entra: al cambiar el ancho, el contenido del encabezado o la
     // fuente; un cuadro de espera junta varios avisos
     let esperandoEtiquetas = false;
@@ -487,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
         requestAnimationFrame(() => { esperandoEtiquetas = false; ajustarEtiquetasPanel(); });
     };
     window.addEventListener('resize', programarEtiquetas, { passive: true });
-    if (window.matchMedia) window.matchMedia('(min-width: 768px)').addEventListener('change', programarEtiquetas);
+    IDRPantalla.alCambiar(programarEtiquetas);
     if (window.ResizeObserver) {
         const barra = document.querySelector('.navbar > .container-fluid');
         if (barra) new ResizeObserver(programarEtiquetas).observe(barra);

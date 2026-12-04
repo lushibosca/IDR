@@ -7,7 +7,7 @@ function inicializarReubicarPanelLateral() {
     const btn = document.getElementById('btn-toggle-sidebar');
     const zonaBtn = btn ? btn.parentElement : null;
     if (!btn || !zonaBtn) return;
-    const escritorio = () => window.matchMedia('(min-width: 768px)').matches;
+    const escritorio = IDRPantalla.escritorio;
     let destino = null;
     let zonaActual = 'left';
     const mostrarDestino = (x, y) => {

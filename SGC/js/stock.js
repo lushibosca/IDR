@@ -71,7 +71,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     let [ordenColumna, ordenDir] = leerOrden();             // la columna de la lista por la que se ordena (o ninguna)
 
     function leerModoVista() {
-        if (uiEsMovil()) return 'tarjetas';                    // la lista no entra en un celular (lo guardado queda para la PC)
+        if (IDRPantalla.movil()) return 'tarjetas';                    // la lista no entra en un celular (lo guardado queda para la PC)
         const guardado = storage.get(CLAVE_MODO_VISTA, 'lista');
         return guardado === 'tarjetas' ? 'tarjetas' : 'lista';
     }
@@ -1567,7 +1567,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     for (const clave of [CLAVE_AGRUPAR, CLAVE_MODO_VISTA, CLAVE_ORDEN, CLAVE_COLUMNAS, CLAVE_COLS_OCULTAS, CLAVE_SUBGRUPOS]) {
         preferencias.alAplicar(clave, aplicarPreferenciasActivos);
     }
-    uiAlCambiarMovil(aplicarPreferenciasActivos);              // girar el aparato: de tarjetas forzadas a la vista guardada y al revés
+    IDRPantalla.alCambiar(aplicarPreferenciasActivos);              // girar el aparato: de tarjetas forzadas a la vista guardada y al revés
     window.stockFijarAgrupamiento = fijarAgrupamiento;
     $('stock-agrupar-menu').addEventListener('click', (ev) => {
         const b = ev.target instanceof Element ? ev.target.closest('[data-stock-agrupar]') : null;
@@ -1587,7 +1587,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
             const primera = $('stock-agrupar-menu').querySelector('.dropdown-item');
             if (primera && $('stock-agrupar-menu').classList.contains('show')) primera.focus();
         } else {
-            if (uiEsMovil()) return;                              // en el celular solo hay tarjetas
+            if (IDRPantalla.movil()) return;                              // en el celular solo hay tarjetas
             (modoVista === 'lista' ? $('stock-btn-vista-tarjetas') : $('stock-btn-vista-lista')).click();
         }
     });

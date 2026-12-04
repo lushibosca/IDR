@@ -91,6 +91,9 @@ Orden de los `<link>` en una app: `tokens`, `base`, `grilla`, `../shared/idr-act
 portada), además de los tests de CSS de SGC (`SGC/tests/js/css_limpio.test.mjs`, `clases_css.test.mjs`).
 Lo nuevo va por clase, no por `#id`: los selectores por id que quedan (en `shared/ui/` y en `SGC/css/`) tienen un tope
 por hoja que solo baja (`TOPE_SELECTORES_ID` en `css_limpio.test.mjs`, como en cctv).
+Breakpoints: una escala (`min-width` 576/768/992/1200/1400, `max-width` 0,02 px antes) y el corte móvil en JS por
+`IDRPantalla` (`shared/ui/js/pantalla.js`, que cargan todas las apps tras `ui.js`); lo vigila el mismo test para SGC y
+`shared/ui/`. SGR, SGI y la portada todavía tienen cortes propios (700/600/540 px y un `max-width: 768px`).
 
 **Hover de encabezados y de elementos (toda la suite):** un ENCABEZADO (columna ordenable `th[data-sort]` en `tablas.css`,
 grupo de acordeón en `acordeon.css`, sección plegable en `transiciones.css`, y los propios de cada app) pasa su texto a

@@ -20,8 +20,6 @@ function swipePestanaDestino({ dx, dy, ms, indice, total, minimo, maxMs }) {
 
 (function () {
     'use strict';
-    if (!window.matchMedia) return;
-    const movil = window.matchMedia('(max-width: 767.98px)');
     const BORDE = 24;                                      // px junto a cada borde: es del sistema (volver / avanzar)
     const SIN_SWIPE = 'input, textarea, select, [contenteditable="true"], .modal.show, .popup-dispositivo, .dropdown-menu.show, '
         + '.table-responsive, .resumen-seccion-toggle, [data-sin-swipe]';
@@ -39,7 +37,7 @@ function swipePestanaDestino({ dx, dy, ms, indice, total, minimo, maxMs }) {
     }
 
     function puedeEmpezar(e) {
-        if (!movil.matches || e.touches.length !== 1) return false;
+        if (!IDRPantalla.movil() || e.touches.length !== 1) return false;
         const t = e.touches[0];
         if (t.clientX < BORDE || t.clientX > window.innerWidth - BORDE) return false;
         if (typeof UI !== 'undefined' && UI.modal && UI.modal.arriba()) return false;

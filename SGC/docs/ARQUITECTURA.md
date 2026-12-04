@@ -77,6 +77,9 @@ arriba, secundario abajo, «—» si no hay ninguno), que usan todas las de dos 
 ### Vista móvil (< 768 px)
 El esqueleto (panel lateral, buscador, barra móvil, Ajustes) y sus scripts (`ui.js`, `atras-modales.js`, `busqueda-movil.js`,
 `swipe-pestanas.js`) son comunes a la suite: viven en `../shared/ui/` y sus tests en `../tests/`. Lo de abajo describe cómo los usa SGC.
+El corte es UNO: en CSS, la escala de breakpoints (`min-width` 576/768/992/1200/1400 y su `max-width` 0,02 px antes); en JS,
+`IDRPantalla.movil()`/`.escritorio()`/`.alCambiar(fn)` (`../shared/ui/js/pantalla.js`, después de `ui.js`), nunca otro
+`matchMedia` con el número. Lo vigila `css_limpio.test.mjs`.
 
 El panel lateral pasa a ser una **barra fija abajo** (Estado, Activos, Producción, búsqueda, Ajustes; `../shared/ui/esqueleto.css`, común a la suite,
 variable `--alto-barra-movil`, que sube lo flotante: toast, «volver arriba» y la barra de selección). El buscador está oculto y
