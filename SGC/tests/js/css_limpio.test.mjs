@@ -92,3 +92,26 @@ test("ninguna lista que muta usa content-visibility (parpadeo al cambiar de vist
   const con = hojas.filter((h) => leer(h).includes("content-visibility"));
   assert.deepEqual(con, []);
 });
+
+// Selectores con #id por hoja (lo propio de SGC y la base común de la suite que carga): solo pueden BAJAR (como en cctv,
+// `TOPE_SELECTORES_ID`). Un #id le gana a todo y ata la regla a un elemento: lo nuevo va por clase. Al sacar uno, se
+// baja el número; una hoja nueva arranca en 0. Dentro de :where() no suman especificidad, pero igual cuentan.
+const TOPE_SELECTORES_ID = new Map(Object.entries({
+  "css/app/activos.css": 18, "css/app/animaciones.css": 26, "css/app/auditoria.css": 18, "css/app/detalle-movil.css": 36,
+  "css/app/estado.css": 21, "css/app/estructura.css": 12, "css/app/interaccion.css": 1, "css/app/produccion.css": 8,
+  "../shared/ui/ayuda.css": 1, "../shared/ui/componentes/botones.css": 1, "../shared/ui/componentes/desplegables.css": 1,
+  "../shared/ui/componentes/insignias.css": 2, "../shared/ui/componentes/navegacion.css": 24,
+  "../shared/ui/esqueleto.css": 36, "../shared/ui/panel.css": 37,
+}));
+
+test("css limpio: los selectores por #id no aumentan", () => {
+  const pasados = [];
+  for (const hoja of hojas) {
+    const texto = leer(hoja).replace(/\/\*[\s\S]*?\*\//g, "");
+    const selectores = [...texto.matchAll(/([^{};]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith("@"));
+    const n = selectores.flatMap((s) => s.split(",")).reduce((t, p) => t + (p.match(/#[A-Za-z][\w-]*/g) || []).length, 0);
+    const tope = TOPE_SELECTORES_ID.get(hoja) ?? 0;
+    if (n > tope) pasados.push(`${hoja}: ${n} > ${tope} (usar una clase)`);
+  }
+  assert.deepEqual(pasados, []);
+});

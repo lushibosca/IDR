@@ -89,6 +89,8 @@ Orden de los `<link>` en una app: `tokens`, `base`, `grilla`, `../shared/idr-act
 **Reglas de la base:** sin `!important` (la capa decide), cada selector en un solo lugar, sin CSS muerto. Lo vigila
 `tests/estilo.test.mjs` contra todas las apps de `tests/_apps.mjs` (una clase cuenta como usada si la usa al menos una app
 portada), además de los tests de CSS de SGC (`SGC/tests/js/css_limpio.test.mjs`, `clases_css.test.mjs`).
+Lo nuevo va por clase, no por `#id`: los selectores por id que quedan (en `shared/ui/` y en `SGC/css/`) tienen un tope
+por hoja que solo baja (`TOPE_SELECTORES_ID` en `css_limpio.test.mjs`, como en cctv).
 
 **Hover de encabezados y de elementos (toda la suite):** un ENCABEZADO (columna ordenable `th[data-sort]` en `tablas.css`,
 grupo de acordeón en `acordeon.css`, sección plegable en `transiciones.css`, y los propios de cada app) pasa su texto a
