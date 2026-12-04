@@ -184,6 +184,16 @@ check('/api/v2/datos arma los grabadores instalados', datos.nvrs.length === 1 &&
 
 // --- la pestaña Activos y Producción pintan lo cargado
 await hasta(() => !/Actualizando/.test($('last-update').textContent));
+
+// Secciones plegables del panel Estado (uiColapsoPersistente, comun-colapso.js): el clic pliega y lo recuerda; otro la abre
+{
+    const toggle = $('canales-toggle'), colapso = $('canales-collapse');
+    toggle.click();
+    check('Estado: el clic pliega la sección y lo guarda', !colapso.classList.contains('show')
+        && toggle.getAttribute('aria-expanded') === 'false' && w.localStorage.getItem('sgc2/cctv:colapso_canales') === '1');
+    toggle.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    check('Estado: Enter la vuelve a abrir', colapso.classList.contains('show') && w.localStorage.getItem('sgc2/cctv:colapso_canales') === '0');
+}
 $('v-pills-stock-tab').click();
 await hasta(() => $('stock-accordion') && $('stock-accordion').textContent.includes('NVR Anexo'));
 check('Activos muestra el NVR', $('stock-accordion') && $('stock-accordion').textContent.includes('NVR Anexo'));

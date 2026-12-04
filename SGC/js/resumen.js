@@ -866,47 +866,10 @@ const CLAVE_DISPOSICION_RESUMEN = 'cctv:disposicion_resumen';     // zona -> ids
 let _ignorarClickToggle = false;
 let _bloquearClickTimeout = null;
 
-function alternarSeccionDashboard(idColapso, idToggle, claveStorage) {
-    if (_ignorarClickToggle) return;
-    const colapso = document.getElementById(idColapso);
-    const toggle = document.getElementById(idToggle);
-    if (!colapso || !toggle) return;
-    const estaAbierto = colapso.classList.contains('show');
-    const nuevoAbierto = !estaAbierto;
-    colapso.classList.toggle('show', nuevoAbierto);
-    toggle.setAttribute('aria-expanded', nuevoAbierto ? 'true' : 'false');
-    if (typeof preferencias !== 'undefined') {
-        preferencias.set(claveStorage, nuevoAbierto ? '0' : '1');
-    }
-}
-
-// Abre o contrae la sección según lo guardado (al iniciar y cuando llegan las preferencias de la persona)
-function aplicarColapsoDashboard(colapso, toggle, claveStorage) {
-    const colapsado = (typeof storage !== 'undefined') && storage.get(claveStorage) === '1';
-    colapso.classList.toggle('show', !colapsado);
-    toggle.setAttribute('aria-expanded', colapsado ? 'false' : 'true');
-}
-
+// Sección plegable del panel Estado (comun-colapso.js); el clic que suelta un arrastre de reubicación no la pliega
 function inicializarSeccionDashboard(idColapso, idToggle, claveStorage) {
-    const colapso = document.getElementById(idColapso);
-    const toggle = document.getElementById(idToggle);
-    if (!colapso || !toggle) return;
-    aplicarColapsoDashboard(colapso, toggle, claveStorage);
-    preferencias.alAplicar(claveStorage, () => aplicarColapsoDashboard(colapso, toggle, claveStorage));
-    toggle.addEventListener('click', (e) => {
-        if (_ignorarClickToggle) {
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-        }
-        alternarSeccionDashboard(idColapso, idToggle, claveStorage);
-    });
-    toggle.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            alternarSeccionDashboard(idColapso, idToggle, claveStorage);
-        }
-    });
+    uiColapsoPersistente(document.getElementById(idColapso), document.getElementById(idToggle), claveStorage,
+        { ignorar: () => _ignorarClickToggle });
 }
 
 function inicializarSeccionesColapsablesDashboard() {

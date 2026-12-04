@@ -22,7 +22,7 @@ const TOPES = {
   "datos-puro.js": 1242,
   "favoritos.js": 501,
   "produccion.js": 1622,
-  "resumen.js": 1111,
+  "resumen.js": 1074,
   "stock-catalogos.js": 804,
   "stock-listar.js": 595,
   "stock-puro.js": 1011,

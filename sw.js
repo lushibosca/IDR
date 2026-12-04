@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idr-suite-v261204.0046';
+const CACHE_NAME = 'idr-suite-v261204.0050';
 const RUNTIME_CACHE = 'idr-runtime-261105.0300';
 
 const PRECACHE_URLS = [
@@ -46,6 +46,7 @@ const PRECACHE_URLS = [
   './SGC/js/busqueda.js',
   './SGC/js/comun.js',
   './SGC/js/comun-orden.js',
+  './SGC/js/comun-colapso.js',
   './SGC/js/consultas.js',
   './SGC/js/datos-puro.js',
   './SGC/js/doble-toque.js',
