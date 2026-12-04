@@ -70,7 +70,9 @@ cuáles hay y su orden (`STOCK_COLUMNAS_ORDEN`, «Rack / Puerto» incluida, con 
 `stock-puro.js`), cuáles se ven (menú «Columnas», solo en la vista de lista: `uiMenuVisibilidad`, clave del dispositivo
 `cctv_stock_columnas_ocultas`, también la imagen; queda al menos una), el orden al arrastrar (una oculta conserva su lugar:
 `stockOrdenTrasArrastre`; ordenar por una oculta queda en pausa) y el armado de `<colgroup>`, encabezados («A / B» en dos
-líneas) y la celda Rack / Puerto. No depende de `stock.js`.
+líneas) y las celdas: `stockLineaCelda` (una línea con su title, o el texto de vacío) y `stockCeldaDosLineas` (dato
+arriba, secundario abajo, «—» si no hay ninguno), que usan todas las de dos líneas de `renderFilaDispositivo` y
+`stockCeldaRack`. No depende de `stock.js`.
 
 ### Vista móvil (< 768 px)
 El esqueleto (panel lateral, buscador, barra móvil, Ajustes) y sus scripts (`ui.js`, `atras-modales.js`, `busqueda-movil.js`,

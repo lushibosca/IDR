@@ -87,20 +87,34 @@ function stockContenidoEncabezado(th, titulo) {
     return wrap;
 }
 
-// Celda «Rack / Puerto» de una fila de la lista: el rack arriba, el puerto abajo; sin ninguno, `vacio`
-function stockCeldaRack(td, d, vacio) {
-    const rack = stockRackTexto(d.instalacion && d.instalacion.rack);
-    const puerto = stockPuertoTexto(d.instalacion && d.instalacion.puerto);
-    if (!rack && !puerto) {
+// Una línea de una celda de la lista: el texto (con su title, que lo muestra entero si se trunca) o `vacio` sin title
+function stockLineaCelda(texto, clase, vacio = STOCK_ND) {
+    const div = uiNodo('div', clase, texto || vacio);
+    if (texto) div.title = texto;
+    return div;
+}
+
+const STOCK_LINEA_MONO = 'seleccionable font-monospace text-nowrap stock-celda-truncate';
+const STOCK_LINEA_MONO_SECUNDARIA = `${STOCK_LINEA_MONO} text-secondary small`;
+
+// Celda de dos líneas (el dato principal arriba, el secundario abajo); sin ninguno de los dos, `vacio` con las clases
+// `clasesVacia` sumadas a las de la celda
+function stockCeldaDosLineas(td, arriba, abajo, { claseArriba, claseAbajo, clasesVacia = 'text-secondary', vacio = STOCK_ND }) {
+    if (!arriba && !abajo) {
         td.textContent = vacio;
-        td.classList.add('text-secondary', 'font-monospace');
+        td.classList.add(...clasesVacia.split(' '));
         return;
     }
-    for (const [texto, clase] of [[rack, ''], [puerto, ' text-secondary small']]) {
-        const div = uiNodo('div', `seleccionable font-monospace text-nowrap stock-celda-truncate${clase}`, texto || vacio);
-        if (texto) div.title = texto;
-        td.appendChild(div);
-    }
+    td.append(stockLineaCelda(arriba, claseArriba, vacio), stockLineaCelda(abajo, claseAbajo, vacio));
+}
+
+// Celda «Rack / Puerto» de una fila de la lista: el rack arriba, el puerto abajo; sin ninguno, `vacio`
+function stockCeldaRack(td, d, vacio) {
+    stockCeldaDosLineas(td, stockRackTexto(d.instalacion && d.instalacion.rack),
+        stockPuertoTexto(d.instalacion && d.instalacion.puerto), {
+            claseArriba: STOCK_LINEA_MONO, claseAbajo: STOCK_LINEA_MONO_SECUNDARIA,
+            clasesVacia: 'text-secondary font-monospace', vacio,
+        });
 }
 
 // Títulos y clases (ancho del `<col>`) de cada columna; `orden` = la clave de STOCK_COLUMNAS_ORDEN (la imagen no se ordena)

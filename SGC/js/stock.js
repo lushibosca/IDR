@@ -230,6 +230,30 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         tr.replaceChildren(...visibles.map(clave => celdas[fabrica.indexOf(clave)]));
     }
 
+    // Miniatura del modelo (sin foto, o si no carga, el ícono del tipo) con la marca de favorito
+    function miniaturaStock(d) {
+        const miniatura = uiNodo('div', 'stock-lista-thumb');
+        const icono = () => uiNodo('i', `${stockIconoTipo(d.tipo, catalogo)} text-secondary opacity-50`);
+        const rutaImg = buscarImagenDispositivo(d.modelo);
+        if (rutaImg) {
+            const imgEl = uiNodo('img', 'stock-lista-img');
+            imgEl.src = rutaImg;
+            imgEl.alt = '';
+            imgEl.loading = 'lazy';
+            imgEl.onerror = () => {
+                imgEl.remove();
+                miniatura.appendChild(icono());
+            };
+            miniatura.appendChild(imgEl);
+        } else {
+            miniatura.appendChild(icono());
+        }
+        uiAplicarMarcaFavorito(miniatura, favsRender.has(d.id));
+        return miniatura;
+    }
+
+    // Una fila de la lista; las celdas se crean en el orden de fábrica (STOCK_COLUMNAS_TODAS) y al final quedan en el
+    // orden y la visibilidad elegidos
     function renderFilaDispositivo(tbody, d, editable, columnasVisibles) {
         const tr = tbody.insertRow();
         tr.dataset.stockId = d.id;
@@ -239,129 +263,50 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
             tr.dataset.stockEditar = d.id;
         }
 
-        // 0. Imagen del modelo (miniatura chica; sin foto, el ícono del tipo)
-        const tdImg = celda(tr, '', 'col-stock-img');
-        const rutaImg = buscarImagenDispositivo(d.modelo);
-        const miniatura = uiNodo('div', 'stock-lista-thumb');
-        if (rutaImg) {
-            const imgEl = document.createElement('img');
-            imgEl.className = 'stock-lista-img';
-            imgEl.src = rutaImg;
-            imgEl.alt = '';
-            imgEl.loading = 'lazy';
-            imgEl.onerror = () => {
-                imgEl.remove();
-                miniatura.appendChild(uiNodo('i', `${stockIconoTipo(d.tipo, catalogo)} text-secondary opacity-50`));
-            };
-            miniatura.appendChild(imgEl);
-        } else {
-            miniatura.appendChild(uiNodo('i', `${stockIconoTipo(d.tipo, catalogo)} text-secondary opacity-50`));
-        }
-        uiAplicarMarcaFavorito(miniatura, favsRender.has(d.id)); tdImg.appendChild(miniatura);
+        celda(tr, '', 'col-stock-img').appendChild(miniaturaStock(d));                    // Imagen del modelo
 
-        // 1. Tipo / Estado (tipo arriba, estado/condición debajo si corresponde)
+        // Tipo / Estado: el tipo arriba y la píldora de la condición debajo si corresponde
         const tdTipo = celda(tr, '');
-        const tipoDiv = document.createElement('div');
-        tipoDiv.className = 'text-nowrap stock-celda-truncate';
-        const tipoTxt = stockTipoTexto(d, etiquetasTipo);
-        tipoDiv.textContent = tipoTxt;
-        tipoDiv.title = tipoTxt;
+        tdTipo.appendChild(stockLineaCelda(stockTipoTexto(d, etiquetasTipo), 'text-nowrap stock-celda-truncate'));
         const badgeInfo = stockInsigniaLista(d);
         if (badgeInfo) {
-            const condDiv = document.createElement('div');
-            condDiv.className = 'mt-1';
-            const b = document.createElement('span');
-            b.className = `badge rounded-pill stock-card-pill stock-pill-${badgeInfo.clase}`;
-            b.textContent = badgeInfo.texto;
-            b.title = badgeInfo.texto;
-            condDiv.appendChild(b);
-            tdTipo.append(tipoDiv, condDiv);
-        } else {
-            tdTipo.appendChild(tipoDiv);
+            const pildora = uiNodo('span', `badge rounded-pill stock-card-pill stock-pill-${badgeInfo.clase}`, badgeInfo.texto);
+            pildora.title = badgeInfo.texto;
+            tdTipo.appendChild(uiNodo('div', 'mt-1')).appendChild(pildora);
         }
 
-        // 2. MAC / Serie (mac arriba, serie abajo)
-        const tdMac = celda(tr, '');
+        // MAC / Serie: sin dato dicen «Sin relevar» (nunca N/D)
         const macTxt = stockMacTexto(d.mac);
-        const serieTxt = d.serie || '';
-        const macDiv = document.createElement('div');
-        macDiv.className = macTxt ? 'seleccionable font-monospace text-nowrap stock-celda-truncate' : 'text-secondary small text-nowrap';
-        macDiv.textContent = macTxt || STOCK_SIN_RELEVAR;
-        if (macTxt) macDiv.title = macTxt;
-        const serieDiv = document.createElement('div');
-        serieDiv.className = 'seleccionable font-monospace text-secondary small text-nowrap stock-celda-truncate';
-        serieDiv.textContent = serieTxt || STOCK_SIN_RELEVAR;
-        if (serieTxt) serieDiv.title = serieTxt;
-        tdMac.append(macDiv, serieDiv);
+        celda(tr, '').append(
+            stockLineaCelda(macTxt, macTxt ? STOCK_LINEA_MONO : 'text-secondary small text-nowrap', STOCK_SIN_RELEVAR),
+            stockLineaCelda(d.serie || '', STOCK_LINEA_MONO_SECUNDARIA, STOCK_SIN_RELEVAR));
 
-        // 3. Modelo / Marca (modelo arriba, marca abajo)
-        const tdMod = celda(tr, '');
-        const modTxt = d.modelo || '';
-        const marcaTxt = d.marca || '';
-        if (!modTxt && !marcaTxt) {
-            tdMod.textContent = STOCK_ND;
-            tdMod.className = 'text-secondary';
-        } else {
-            const modDiv = document.createElement('div');
-            modDiv.className = 'fw-medium stock-celda-truncate';
-            modDiv.textContent = modTxt || STOCK_ND;
-            if (modTxt) modDiv.title = modTxt;
-            const marcaDiv = document.createElement('div');
-            marcaDiv.className = 'text-secondary small stock-celda-truncate';
-            marcaDiv.textContent = marcaTxt || STOCK_ND;
-            if (marcaTxt) marcaDiv.title = marcaTxt;
-            tdMod.append(modDiv, marcaDiv);
-        }
+        stockCeldaDosLineas(celda(tr, ''), d.modelo || '', d.marca || '', {                    // Modelo / Marca
+            claseArriba: 'fw-medium stock-celda-truncate', claseAbajo: 'text-secondary small stock-celda-truncate',
+        });
+        stockCeldaDosLineas(celda(tr, '', 'col-stock-pat'), d.patrimonio || '', d.firmware || '', {   // Patrimonio / Firmware
+            claseArriba: STOCK_LINEA_MONO, claseAbajo: STOCK_LINEA_MONO_SECUNDARIA,
+            clasesVacia: 'text-secondary font-monospace',
+        });
 
-        // 4. Patrimonio / Firmware (patrimonio arriba, firmware debajo)
-        const tdPat = celda(tr, '', 'col-stock-pat');
-        const patTxt = d.patrimonio || '';
-        const fwTxt = d.firmware || '';
-        if (!patTxt && !fwTxt) {
-            tdPat.textContent = STOCK_ND;
-            tdPat.className = 'text-secondary font-monospace col-stock-pat';
-        } else {
-            const patDiv = document.createElement('div');
-            patDiv.className = 'seleccionable font-monospace text-nowrap stock-celda-truncate';
-            patDiv.textContent = patTxt || STOCK_ND;
-            if (patTxt) patDiv.title = patTxt;
-            const fwDiv = document.createElement('div');
-            fwDiv.className = 'seleccionable font-monospace text-secondary small text-nowrap stock-celda-truncate';
-            fwDiv.textContent = fwTxt || STOCK_ND;
-            if (fwTxt) fwDiv.title = fwTxt;
-            tdPat.append(patDiv, fwDiv);
-        }
-
-        // 5. Ubicación (máximo 2 líneas)
+        // Ubicación: la descripción de la instalación y debajo IP · edificio/piso (máximo 2 líneas)
         const ubic = celda(tr, '');
         if (d.instalacion) {
-            const desc = document.createElement('div');
-            desc.className = 'stock-celda-truncate';
-            const descTxt = d.instalacion.descripcion || 'Instalado';
-            desc.textContent = descTxt;
-            desc.title = descTxt;
-            const det = document.createElement('div');
-            det.className = 'text-secondary small stock-celda-truncate';
-            const detTexto = [d.instalacion.ip, stockUbicacionTexto(d.instalacion)].filter(Boolean).join(' · ');
-            det.textContent = detTexto;
-            det.title = detTexto;
-            ubic.append(desc, det);
+            const detalle = [d.instalacion.ip, stockUbicacionTexto(d.instalacion)].filter(Boolean).join(' · ');
+            ubic.append(stockLineaCelda(d.instalacion.descripcion || 'Instalado', 'stock-celda-truncate'),
+                stockLineaCelda(detalle, 'text-secondary small stock-celda-truncate', ''));
         } else {
             ubic.textContent = 'Sin instalar';
             ubic.className = 'text-secondary text-nowrap';
         }
 
-        stockCeldaRack(celda(tr, '', 'col-stock-rack'), d, STOCK_ND);   // 6. Rack / Puerto
+        stockCeldaRack(celda(tr, '', 'col-stock-rack'), d, STOCK_ND);                      // Rack / Puerto
 
-        // 7. Comentario (máximo 2 líneas)
+        // Comentario del dispositivo y de la instalación (máximo 2 líneas)
         const tdCom = celda(tr, '');
         const comTexto = [d.comentario, d.instalacion && d.instalacion.comentario].filter(Boolean).join(' | ');
         if (comTexto) {
-            const comDiv = document.createElement('div');
-            comDiv.className = 'stock-celda-clamp2';
-            comDiv.textContent = comTexto;
-            comDiv.title = comTexto;
-            tdCom.appendChild(comDiv);
+            tdCom.appendChild(stockLineaCelda(comTexto, 'stock-celda-clamp2'));
         } else {
             tdCom.textContent = STOCK_ND;
             tdCom.className = 'text-secondary';

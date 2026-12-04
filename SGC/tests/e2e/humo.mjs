@@ -197,6 +197,15 @@ check('Activos muestra el NVR', $('stock-accordion') && $('stock-accordion').tex
     await hasta(() => !!thRack());
     check('Activos (lista): columna «Rack / Puerto» con su título en dos líneas',
         !!thRack() && thRack().querySelectorAll('.stock-th-lineas > span').length === 2);
+    // Cada celda de dos líneas lleva el dato arriba y el secundario abajo (stockCeldaDosLineas); sin datos, una sola línea
+    // con «—», y la MAC o la serie que faltan dicen «Sin relevar»
+    const filas = [...d.querySelectorAll('#stock-accordion tr[data-stock-id]')];
+    const celdasDe = (tr) => [...tr.cells];
+    check('Activos (lista): las filas arman sus celdas de una o dos líneas',
+        filas.length > 0 && filas.every((tr) => celdasDe(tr).every((td) => td.children.length <= 2))
+        && filas.some((tr) => celdasDe(tr).some((td) => td.children.length === 2 && td.children[0].title)));
+    check('Activos (lista): lo vacío dice «—» o «Sin relevar», nunca queda en blanco',
+        filas.every((tr) => celdasDe(tr).slice(1).every((td) => td.textContent.trim() !== '')));
     $('stock-columnas').click();
     await hasta(() => $('stock-columnas-menu').classList.contains('show') && !!casilla());
     casilla().click();
