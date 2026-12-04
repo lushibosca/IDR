@@ -594,78 +594,44 @@ function initAtajosKpi() {
 }
 
 /** Menú de campos del buscador global. (DOMContentLoaded) */
+// «Todos» de un conjunto de la búsqueda: si había alguno elegido lo vacía, si no los elige todos
+function alternarTodos(conjunto, todos) {
+    if (conjunto.size > 0) conjunto.clear();
+    else todos.forEach(x => conjunto.add(x));
+}
+
+function alternarUno(conjunto, valor) {
+    if (conjunto.has(valor)) conjunto.delete(valor);
+    else conjunto.add(valor);
+}
+
+// Tras cambiar los campos o los paneles: repinta el menú y vuelve a filtrar con lo escrito
+function refiltrarBusqueda() {
+    actualizarUIFiltroBusqueda();
+    ejecutarFiltro(terminoBusquedaActual(), { animar: true });
+}
+
 function initCamposBusqueda() {
     // Delegación de eventos para selección de campos y paneles en el buscador
     document.addEventListener('click', (e) => {
-        const toggleAll = e.target.closest('#btn-toggle-all-filtros');
-        if (toggleAll) {
+        const campo = e.target.closest('#btn-toggle-all-filtros, .search-filter-item');
+        if (campo) {
             e.stopPropagation();
-            if (busqCamposActivos.size > 0) {
-                busqCamposActivos.clear();
-            } else {
-                CAMPOS_BUSQUEDA.forEach(c => busqCamposActivos.add(c));
-            }
-            actualizarUIFiltroBusqueda();
-            const input = document.getElementById('global-search');
-            if (input) {
-                ejecutarFiltro(input.value.toLowerCase(), { animar: true });
-            }
+            if (campo.id === 'btn-toggle-all-filtros') alternarTodos(busqCamposActivos, CAMPOS_BUSQUEDA);
+            else if (campo.dataset.field) alternarUno(busqCamposActivos, campo.dataset.field);
+            else return;
+            refiltrarBusqueda();
             return;
         }
 
-        const filterItem = e.target.closest('.search-filter-item');
-        if (filterItem) {
+        const panel = e.target.closest('#btn-toggle-all-paneles, .search-filter-panel-item');
+        if (panel) {
             e.stopPropagation();
-            const field = filterItem.dataset.field;
-            if (field) {
-                if (busqCamposActivos.has(field)) {
-                    busqCamposActivos.delete(field);
-                } else {
-                    busqCamposActivos.add(field);
-                }
-                actualizarUIFiltroBusqueda();
-                const input = document.getElementById('global-search');
-                if (input) {
-                    ejecutarFiltro(input.value.toLowerCase(), { animar: true });
-                }
-            }
-            return;
-        }
-
-        const toggleAllPaneles = e.target.closest('#btn-toggle-all-paneles');
-        if (toggleAllPaneles) {
-            e.stopPropagation();
-            if (busqPanelesActivos.size > 0) {
-                busqPanelesActivos.clear();
-            } else {
-                PANELES_BUSQUEDA.forEach(p => busqPanelesActivos.add(p));
-            }
+            if (panel.id === 'btn-toggle-all-paneles') alternarTodos(busqPanelesActivos, PANELES_BUSQUEDA);
+            else if (panel.dataset.panel) alternarUno(busqPanelesActivos, panel.dataset.panel);
+            else return;
             guardarPanelesBusqueda();
-            actualizarUIFiltroBusqueda();
-            const input = document.getElementById('global-search');
-            if (input) {
-                ejecutarFiltro(input.value.toLowerCase(), { animar: true });
-            }
-            return;
-        }
-
-        const filterPanelItem = e.target.closest('.search-filter-panel-item');
-        if (filterPanelItem) {
-            e.stopPropagation();
-            const panel = filterPanelItem.dataset.panel;
-            if (panel) {
-                if (busqPanelesActivos.has(panel)) {
-                    busqPanelesActivos.delete(panel);
-                } else {
-                    busqPanelesActivos.add(panel);
-                }
-                guardarPanelesBusqueda();
-                actualizarUIFiltroBusqueda();
-                const input = document.getElementById('global-search');
-                if (input) {
-                    ejecutarFiltro(input.value.toLowerCase(), { animar: true });
-                }
-            }
+            refiltrarBusqueda();
         }
     });
 }
@@ -1110,126 +1076,87 @@ function overlapVertical(ra, rb) {
     return minAlto > 0 ? (bottom - top) > minAlto * 0.3 : (bottom > top);
 }
 
+// Rect de un resultado: el medido de antemano (`rect`, en los tests) o el del elemento
+function navRect(it) {
+    if (it && it.rect) return it.rect;
+    return (it && typeof it.getBoundingClientRect === 'function') ? it.getBoundingClientRect() : null;
+}
+
+function navCentroX(r) {
+    return r.left + r.width / 2;
+}
+
+// Los otros resultados (con su rect) que cumplen `filtro(rect)`
+function navCandidatos(rects, indiceActual, filtro) {
+    const out = [];
+    rects.forEach((r, i) => {
+        if (i !== indiceActual && r && filtro(r)) out.push({ index: i, rect: r });
+    });
+    return out;
+}
+
+// El de menor `distancia` (ante un empate, el primero), o null
+function navMasCercano(lista, distancia) {
+    let mejor = null;
+    let menor = Infinity;
+    for (const x of lista) {
+        const d = distancia(x);
+        if (d < menor) {
+            menor = d;
+            mejor = x;
+        }
+    }
+    return mejor;
+}
+
+// Izquierda/derecha: el más cercano hacia ese lado en la misma fila (se solapan en vertical); sin ninguno, el
+// siguiente o el anterior en orden.
+const NAV_HORIZONTAL = {
+    ArrowRight: { lado: (a, r) => r.left >= a.right - 2, distancia: (a, r) => r.left - a.right,
+        sinVecino: (i, total) => Math.min(total - 1, i + 1) },
+    ArrowLeft: { lado: (a, r) => r.right <= a.left + 2, distancia: (a, r) => a.left - r.right,
+        sinVecino: (i) => i - 1 },
+};
+
+// Arriba/abajo: la fila más próxima hacia ese lado (con tolerancia del 40 % del alto) y en ella el de centro más cercano;
+// sin fila, abajo se queda y arriba devuelve -1 (vuelve al campo de búsqueda).
+const NAV_VERTICAL = {
+    ArrowDown: { lado: (a, r) => r.top >= a.bottom - 4, borde: (r) => r.top, extremo: Math.min,
+        enFila: (r, b) => r.top <= b + (r.height || 30) * 0.4, sinFila: (i) => i },
+    ArrowUp: { lado: (a, r) => r.bottom <= a.top + 4, borde: (r) => r.bottom, extremo: Math.max,
+        enFila: (r, b) => r.bottom >= b - (r.height || 30) * 0.4, sinFila: () => -1 },
+};
+
 function calcularSiguienteItemResultado(items, indiceActual, direccion) {
     if (!Array.isArray(items) || items.length === 0) return -1;
+    const adelante = direccion === 'ArrowDown' || direccion === 'ArrowRight';
+    const atras = direccion === 'ArrowUp' || direccion === 'ArrowLeft';
 
-    // Si ninguno está enfocado actualmente
-    if (indiceActual < 0 || indiceActual >= items.length) {
-        if (direccion === 'ArrowDown' || direccion === 'ArrowRight') {
-            return 0;
-        }
-        if (direccion === 'ArrowUp' || direccion === 'ArrowLeft') {
-            return items.length - 1;
-        }
-        return 0;
-    }
-
-    const itemActual = items[indiceActual];
-    const rectActual = (itemActual && itemActual.rect) ? itemActual.rect : (
-        (itemActual && typeof itemActual.getBoundingClientRect === 'function')
-            ? itemActual.getBoundingClientRect()
-            : null
-    );
+    // Si ninguno está enfocado: el primero, o el último yendo hacia atrás
+    if (indiceActual < 0 || indiceActual >= items.length) return atras ? items.length - 1 : 0;
 
     // Fallback 1D si no hay rects o geometrías con altura
-    if (!rectActual || !rectActual.height) {
-        if (direccion === 'ArrowDown' || direccion === 'ArrowRight') {
-            return Math.min(items.length - 1, indiceActual + 1);
-        }
-        if (direccion === 'ArrowUp' || direccion === 'ArrowLeft') {
-            return indiceActual - 1;
-        }
-        return indiceActual;
+    const actual = navRect(items[indiceActual]);
+    if (!actual || !actual.height) {
+        if (adelante) return Math.min(items.length - 1, indiceActual + 1);
+        return atras ? indiceActual - 1 : indiceActual;
     }
 
-    const rects = items.map(it => (it && it.rect) ? it.rect : (
-        (it && typeof it.getBoundingClientRect === 'function')
-            ? it.getBoundingClientRect()
-            : null
-    ));
-    const centroXActual = rectActual.left + rectActual.width / 2;
-
-    if (direccion === 'ArrowRight') {
-        let mejorIdx = -1;
-        let menorDistX = Infinity;
-        for (let i = 0; i < items.length; i++) {
-            if (i === indiceActual) continue;
-            const r = rects[i];
-            if (!r) continue;
-            if (overlapVertical(rectActual, r) && r.left >= rectActual.right - 2) {
-                const distX = r.left - rectActual.right;
-                if (distX < menorDistX) {
-                    menorDistX = distX;
-                    mejorIdx = i;
-                }
-            }
-        }
-        if (mejorIdx !== -1) return mejorIdx;
-        return Math.min(items.length - 1, indiceActual + 1);
+    const rects = items.map(navRect);
+    const h = NAV_HORIZONTAL[direccion];
+    if (h) {
+        const mismaFila = navCandidatos(rects, indiceActual, r => overlapVertical(actual, r) && h.lado(actual, r));
+        const mejor = navMasCercano(mismaFila, c => h.distancia(actual, c.rect));
+        return mejor ? mejor.index : h.sinVecino(indiceActual, items.length);
     }
-
-    if (direccion === 'ArrowLeft') {
-        let mejorIdx = -1;
-        let menorDistX = Infinity;
-        for (let i = 0; i < items.length; i++) {
-            if (i === indiceActual) continue;
-            const r = rects[i];
-            if (!r) continue;
-            if (overlapVertical(rectActual, r) && r.right <= rectActual.left + 2) {
-                const distX = rectActual.left - r.right;
-                if (distX < menorDistX) {
-                    menorDistX = distX;
-                    mejorIdx = i;
-                }
-            }
-        }
-        if (mejorIdx !== -1) return mejorIdx;
-        return indiceActual - 1;
-    }
-
-    if (direccion === 'ArrowDown') {
-        const candidatos = [];
-        for (let i = 0; i < items.length; i++) {
-            if (i === indiceActual) continue;
-            const r = rects[i];
-            if (!r) continue;
-            if (r.top >= rectActual.bottom - 4) {
-                candidatos.push({ index: i, rect: r });
-            }
-        }
-        if (candidatos.length === 0) return indiceActual;
-        const minTop = Math.min(...candidatos.map(c => c.rect.top));
-        const itemsEnFila = candidatos.filter(c => c.rect.top <= minTop + (c.rect.height || 30) * 0.4);
-        itemsEnFila.sort((a, b) => {
-            const centroA = a.rect.left + a.rect.width / 2;
-            const centroB = b.rect.left + b.rect.width / 2;
-            return Math.abs(centroA - centroXActual) - Math.abs(centroB - centroXActual);
-        });
-        return itemsEnFila[0].index;
-    }
-
-    if (direccion === 'ArrowUp') {
-        const candidatos = [];
-        for (let i = 0; i < items.length; i++) {
-            if (i === indiceActual) continue;
-            const r = rects[i];
-            if (!r) continue;
-            if (r.bottom <= rectActual.top + 4) {
-                candidatos.push({ index: i, rect: r });
-            }
-        }
-        if (candidatos.length === 0) return -1;
-        const maxBottom = Math.max(...candidatos.map(c => c.rect.bottom));
-        const itemsEnFila = candidatos.filter(c => c.rect.bottom >= maxBottom - (c.rect.height || 30) * 0.4);
-        itemsEnFila.sort((a, b) => {
-            const centroA = a.rect.left + a.rect.width / 2;
-            const centroB = b.rect.left + b.rect.width / 2;
-            return Math.abs(centroA - centroXActual) - Math.abs(centroB - centroXActual);
-        });
-        return itemsEnFila[0].index;
-    }
-
-    return indiceActual;
+    const v = NAV_VERTICAL[direccion];
+    if (!v) return indiceActual;
+    const candidatos = navCandidatos(rects, indiceActual, r => v.lado(actual, r));
+    if (candidatos.length === 0) return v.sinFila(indiceActual);
+    const borde = v.extremo(...candidatos.map(c => v.borde(c.rect)));
+    const fila = candidatos.filter(c => v.enFila(c.rect, borde));
+    const centro = navCentroX(actual);
+    return (navMasCercano(fila, c => Math.abs(navCentroX(c.rect) - centro)) || fila[0]).index;
 }
 // ==== NAVEGACION RESULTADOS PURO END ====
 

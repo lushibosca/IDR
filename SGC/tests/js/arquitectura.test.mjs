@@ -16,7 +16,7 @@ const sinComentarios = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:
 const MAX_LINEAS = 500;
 const TOPES = {
   "animaciones.js": 653,
-  "app.js": 1668,
+  "app.js": 1595,
   "busqueda.js": 525,
   "comun.js": 1786,
   "datos-puro.js": 1242,

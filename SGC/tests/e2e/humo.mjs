@@ -194,6 +194,30 @@ await hasta(() => !/Actualizando/.test($('last-update').textContent));
     toggle.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     check('Estado: Enter la vuelve a abrir', colapso.classList.contains('show') && w.localStorage.getItem('sgc2/cctv:colapso_canales') === '0');
 }
+
+// Menú de campos y paneles de la búsqueda (initCamposBusqueda: alternarTodos / alternarUno)
+{
+    const campos = () => w.eval('busqCamposActivos');
+    const todos = w.eval('CAMPOS_BUSQUEDA.length');
+    const campo0 = d.querySelector('.search-filter-item');
+    const tenia0 = campos().has(campo0.dataset.field);
+    campo0.click();
+    check('búsqueda: un campo del menú se alterna', campos().has(campo0.dataset.field) === !tenia0);
+    w.eval('busqCamposActivos = new Set(CAMPOS_BUSQUEDA); actualizarUIFiltroBusqueda();');
+    $('btn-toggle-all-filtros').click();
+    check('búsqueda: «Todos» con campos elegidos los vacía', campos().size === 0);
+    $('btn-toggle-all-filtros').click();
+    check('búsqueda: «Todos» sin ninguno los elige todos', campos().size === todos);
+    const panel0 = d.querySelector('.search-filter-panel-item');
+    if (panel0) {
+        const antes = w.eval('[...busqPanelesActivos]');
+        panel0.click();
+        const ahora = w.eval('[...busqPanelesActivos]');
+        check('búsqueda: un panel se alterna y se guarda', ahora.includes(panel0.dataset.panel) === !antes.includes(panel0.dataset.panel)
+            && w.localStorage.getItem('sgc2/cctv:busqueda_paneles') === JSON.stringify(ahora));
+        panel0.click();
+    }
+}
 $('v-pills-stock-tab').click();
 await hasta(() => $('stock-accordion') && $('stock-accordion').textContent.includes('NVR Anexo'));
 check('Activos muestra el NVR', $('stock-accordion') && $('stock-accordion').textContent.includes('NVR Anexo'));
