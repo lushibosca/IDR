@@ -95,7 +95,7 @@ function asignarCandidatos(dispositivos, texto, nombre) {
 
     /** `datos`: el dataset del canal libre (channelId, nvrIp, nvrName). */
     async function abrir(datos) {
-        if (!nucleo() || typeof UI === 'undefined') return;
+        if (!nucleo()) return;
         const e = nucleo().estado();
         if (!e || !e.datos) await nucleo().cargar();
         const grabador = asignarGrabadorDe(uiNvrsCargados(), datos.nvrIp || '', datos.nvrName || '', limpiarNombreNvr);

@@ -131,16 +131,14 @@ const CLAVE_MODO_VISTA_PRODUCCION = 'cctv_produccion_vista';
 let modoVistaProduccion = leerModoVistaProduccion();
 
 function leerModoVistaProduccion() {
-    const guardado = (typeof storage !== 'undefined') ? storage.get(CLAVE_MODO_VISTA_PRODUCCION, 'tarjetas') : 'tarjetas';
+    const guardado = storage.get(CLAVE_MODO_VISTA_PRODUCCION, 'tarjetas');
     if (guardado === 'lista' && uiEsMovil()) return 'tarjetas';      // la lista no entra en un celular (queda guardada para la PC)
     return produccionVistaValida(guardado) ? guardado : 'tarjetas';
 }
 
 function guardarModoVistaProduccion(nuevoModo) {
     modoVistaProduccion = nuevoModo;
-    if (typeof preferencias !== 'undefined') {
-        preferencias.set(CLAVE_MODO_VISTA_PRODUCCION, nuevoModo);
-    }
+    preferencias.set(CLAVE_MODO_VISTA_PRODUCCION, nuevoModo);
 }
 
 // Un botón por vista (lista, tarjetas, snapshot): `produccion-btn-vista-<vista>`
@@ -201,12 +199,12 @@ function renderizarCamarasOnline(camaras, isSearching = false, opciones = {}) {
     const otrosTodos = obtenerOtrosDispositivosProduccion();
     const term = terminoBusquedaActual();
     const tokens = (isSearching && term) ? tokenizarBusqueda(term) : [];
-    const campos = (typeof busqCamposActivos !== 'undefined') ? busqCamposActivos : null;
+    const campos = busqCamposActivos;
     const otros = tokens.length > 0 ? otrosTodos.filter(d => otroDispositivoCumpleBusqueda(d, tokens, campos)) : otrosTodos;
     const modelo = modeloProduccion(camaras, {
         nvrs: uiNvrsCargados(), camarasTodas: uiCamarasCargadas(), buscando: isSearching, abiertos, vista: modoVistaProduccion,
         otros, equiposRed: uiDatosCargados('equipos_red'), limpiarNombre: limpiarNombreNvr,
-        capacidad: (nvrObj) => ((typeof capacidadConsultadaNvr === 'function') ? capacidadConsultadaNvr(nvrObj.ip) : null) || obtenerCapacidadCanalesNvr(nvrObj.modelo),
+        capacidad: (nvrObj) => capacidadConsultadaNvr(nvrObj.ip) || obtenerCapacidadCanalesNvr(nvrObj.modelo),
         completar: completarCanalesDisponibles, ubicacion: (equipo) => ubicacionStockTexto(equipo),
         ubicacionInstalacion: (inst) => (typeof stockUbicacionTexto === 'function' && inst) ? stockUbicacionTexto(inst) : '',
         imagen: (m) => buscarImagenDispositivo(m), nombre: (d, defecto) => stockNombreVisible(d, defecto),
@@ -221,7 +219,7 @@ function renderizarCamarasOnline(camaras, isSearching = false, opciones = {}) {
         sincronizarAlturasStickyProduccion();
         if (!_produccionCargaAnimada && accordion.firstChild) {
             _produccionCargaAnimada = true;
-            if (document.documentElement.hasAttribute('data-cargando-lista') && typeof animarCargaBlur === 'function') animarCargaBlur(accordion, { duracion: 220 });
+            if (document.documentElement.hasAttribute('data-cargando-lista')) animarCargaBlur(accordion, { duracion: 220 });
             document.documentElement.removeAttribute('data-cargando-lista');
         }
     };
@@ -528,7 +526,7 @@ window.olvidarCapturasProduccion = () => {
     _capturasProduccion.clear();
     uiCapturasActualizadas();
     _produccionFirmaPintada = null;                      // sin cambios en los datos no se repinta: acá sí, para pedirlas de nuevo
-    if (modoVistaProduccion === 'snapshot' && typeof ejecutarFiltro === 'function') ejecutarFiltro(terminoBusquedaActual());
+    if (modoVistaProduccion === 'snapshot') ejecutarFiltro(terminoBusquedaActual());
 };
 
 function produccionCapturaVacia(texto, icono) {
@@ -849,9 +847,7 @@ function abrirModalSnapshot(cam, rutaSnapshot, chNum = '', opciones = {}) {
     if (infoEl) infoEl.textContent = '';                // el pie queda para los avisos del video en vivo
 
     modalEl.dispatchEvent(new CustomEvent('snapshot:vista'));
-    if (typeof window.UI !== 'undefined' && window.UI.modal) {
-        window.UI.modal.abrir(modalEl);
-    }
+    UI.modal.abrir(modalEl);
 }
 window.abrirModalSnapshot = abrirModalSnapshot;
 
@@ -1275,7 +1271,7 @@ window.abrirPopupDispositivo = abrirPopupDispositivo;
 // Alt+Shift+V: pasa a la vista siguiente de Producción (lista, tarjetas, snapshot) con la pestaña a la vista y sin otro modal abierto
 document.addEventListener('keydown', (ev) => {
     if (!uiEsAtajoAltShift(ev, 'v') || !document.getElementById('v-pills-produccion')?.classList.contains('active')) return;
-    if (typeof UI !== 'undefined' && UI.modal.arriba()) return;
+    if (UI.modal.arriba()) return;
     let vista = produccionVistaSiguiente(modoVistaProduccion);
     if (vista === 'lista' && uiEsMovil()) vista = produccionVistaSiguiente(vista);     // en el celular no hay lista
     const siguiente = botonVistaProduccion(vista);

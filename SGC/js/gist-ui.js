@@ -112,7 +112,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        if (!$('gist-id') || typeof GistSync === 'undefined') return;
+        if (!$('gist-id')) return;
         GistSync.conEjecutor(ejecutar);
 
         const c = GistSync.config.leer();

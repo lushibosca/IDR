@@ -645,7 +645,6 @@ function stockModelosVisibles(modelos, { soloSinPagina = false, texto = '' } = {
     }
 
     async function abrirCatalogos(pestana = 'edificio') {
-        if (typeof UI === 'undefined') return;
         if (!estado().datos) await cargar();
         const { datos } = estado();
         if (!datos || !datos.editable) return;
@@ -760,8 +759,7 @@ function stockModelosVisibles(modelos, { soloSinPagina = false, texto = '' } = {
     document.addEventListener('keydown', (ev) => {
         const modalEl = $('stockCatalogoModal');
         if (!modalEl || !modalEl.classList.contains('show')) return;
-        if (typeof UI !== 'undefined' && UI.modal && typeof UI.modal.arriba === 'function'
-            && UI.modal.arriba() !== modalEl) return;
+        if (UI.modal.arriba() !== modalEl) return;
 
         if (ev.key === 'Escape') {
             if (ev.defaultPrevented) return;

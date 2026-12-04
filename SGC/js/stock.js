@@ -53,14 +53,12 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     const CLAVE_COLS_OCULTAS = 'cctv_stock_columnas_ocultas';   // columnas ocultas de la lista (arreglo JSON; del dispositivo)
 
     function leerSubgruposColapsados() {
-        const guardados = (typeof storage !== 'undefined') ? storage.getJSON(CLAVE_SUBGRUPOS, []) : [];
+        const guardados = storage.getJSON(CLAVE_SUBGRUPOS, []);
         return new Set(Array.isArray(guardados) ? guardados : []);
     }
 
     function guardarSubgruposColapsados(conjunto) {
-        if (typeof preferencias !== 'undefined') {
-            preferencias.setJSON(CLAVE_SUBGRUPOS, Array.from(conjunto));
-        }
+        preferencias.setJSON(CLAVE_SUBGRUPOS, Array.from(conjunto));
     }
     let datos = null;            // última respuesta válida de /api/stock
     let porId = new Map();
@@ -74,15 +72,13 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
 
     function leerModoVista() {
         if (uiEsMovil()) return 'tarjetas';                    // la lista no entra en un celular (lo guardado queda para la PC)
-        const guardado = (typeof storage !== 'undefined') ? storage.get(CLAVE_MODO_VISTA, 'lista') : 'lista';
+        const guardado = storage.get(CLAVE_MODO_VISTA, 'lista');
         return guardado === 'tarjetas' ? 'tarjetas' : 'lista';
     }
 
     function guardarModoVista(nuevoModo) {
         modoVista = nuevoModo;
-        if (typeof preferencias !== 'undefined') {
-            preferencias.set(CLAVE_MODO_VISTA, nuevoModo);
-        }
+        preferencias.set(CLAVE_MODO_VISTA, nuevoModo);
     }
 
     function armarMapaCamaras() {
@@ -91,7 +87,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         // Canales totales del grabador de cada cámara: el que informó el equipo si se lo consultó, si no el estimado por modelo
         const capacidadPorNvr = new Map();
         for (const nvr of uiNvrsCargados()) {
-            const consultada = typeof capacidadConsultadaNvr === 'function' ? capacidadConsultadaNvr(nvr.ip) : null;
+            const consultada = capacidadConsultadaNvr(nvr.ip);
             capacidadPorNvr.set(nvr.ip, Number(consultada || obtenerCapacidadCanalesNvr(nvr.modelo)) || 0);
         }
         const capacidadDe = (cam) => capacidadPorNvr.get(cam.nvr_ip) || 0;
@@ -105,8 +101,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     // Claves físicas de las cámaras que están en más de un grabador (su insignia va violeta): se rearma con el mapa de cámaras
     let camarasMulti = new Set();
     function armarCamarasMulti() {
-        return typeof camarasEnVariosGrabadores === 'function'
-            ? camarasEnVariosGrabadores(uiCamarasCargadas(), limpiarNombreNvr) : new Set();
+        return camarasEnVariosGrabadores(uiCamarasCargadas(), limpiarNombreNvr);
     }
     let cargaEnCurso = null;     // promesa de la carga de /api/stock en vuelo
     let cargaSiguiente = null;   // la que se encadena si piden otra mientras esa vuela
@@ -140,21 +135,21 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
 
     // «columna:asc|desc» guardado (se recuerda como el agrupamiento); lo que no se reconoce, sin orden
     function leerOrden() {
-        const guardado = String((typeof storage !== 'undefined') ? storage.get(CLAVE_ORDEN, '') : '').split(':');
+        const guardado = String(storage.get(CLAVE_ORDEN, '')).split(':');
         return STOCK_COLUMNAS_ORDEN.has(guardado[0]) && (guardado[1] === 'asc' || guardado[1] === 'desc')
             ? [guardado[0], guardado[1]] : [null, 'asc'];
     }
 
     function leerColumnas() {
-        return stockOrdenColumnas(typeof storage !== 'undefined' ? storage.get(CLAVE_COLUMNAS, '') : '');
+        return stockOrdenColumnas(storage.get(CLAVE_COLUMNAS, ''));
     }
     function leerColumnasOcultas() {
-        return ocultosVigentes(typeof storage !== 'undefined' ? storage.getJSON(CLAVE_COLS_OCULTAS, []) : [], STOCK_COLUMNAS_TODAS);
+        return ocultosVigentes(storage.getJSON(CLAVE_COLS_OCULTAS, []), STOCK_COLUMNAS_TODAS);
     }
     function renderMenuColumnas() {
         stockPintarMenuColumnas(modoVista === 'lista', ordenColumnas, columnasOcultas, (id) => {
             columnasOcultas = alternarOculto(columnasOcultas, id, STOCK_COLUMNAS_TODAS);
-            if (typeof preferencias !== 'undefined') preferencias.setLista(CLAVE_COLS_OCULTAS, columnasOcultas);
+            preferencias.setLista(CLAVE_COLS_OCULTAS, columnasOcultas);
             renderMenuColumnas();
             if (datos) renderLista();
         });
@@ -163,12 +158,12 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     function alternarOrden(columna) {
         if (!STOCK_COLUMNAS_ORDEN.has(columna)) return;
         [ordenColumna, ordenDir] = stockSiguienteOrden(ordenColumna, ordenDir, columna);
-        if (typeof preferencias !== 'undefined') preferencias.set(CLAVE_ORDEN, ordenColumna ? `${ordenColumna}:${ordenDir}` : '');
+        preferencias.set(CLAVE_ORDEN, ordenColumna ? `${ordenColumna}:${ordenDir}` : '');
         if (datos) renderLista({ animar: true });
     }
 
     function leerCriterio() {
-        const guardado = (typeof storage !== 'undefined') ? storage.get(CLAVE_AGRUPAR, '') : '';
+        const guardado = storage.get(CLAVE_AGRUPAR, '');
         return STOCK_AGRUPAMIENTOS.has(guardado) ? guardado : STOCK_AGRUPAMIENTOS.keys().next().value;
     }
 
@@ -614,7 +609,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
 
     function obtenerCamposStockActivos() {
         if (camposStockActuales) return camposStockActuales;
-        if (typeof busqCamposActivos !== 'undefined' && busqCamposActivos) return busqCamposActivos;
+        if (busqCamposActivos) return busqCamposActivos;
         return null;
     }
 
@@ -725,7 +720,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
             sincronizarAlturasSticky();
             if (!_stockCargaAnimada && nuevosHijos.length > 0) {
                 _stockCargaAnimada = true;
-                if (document.documentElement.hasAttribute('data-cargando-lista') && typeof animarCargaBlur === 'function') animarCargaBlur(acordeon, { duracion: 220 });
+                if (document.documentElement.hasAttribute('data-cargando-lista')) animarCargaBlur(acordeon, { duracion: 220 });
                 document.documentElement.removeAttribute('data-cargando-lista');
             }
         };
@@ -1216,15 +1211,15 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     }
 
     function abrirModal(d, valores = null, modo = 'lectura') {
-        if (!datos || typeof UI === 'undefined') return;
+        if (!datos) return;
         mostrarErrorForm('');
         botonEliminar(false);
 
         _dispActual = d || null;
         _camActual = null;
-        _vistoEn = d && typeof globalData !== 'undefined' && globalData
+        _vistoEn = d && globalData
             ? stockVistoEn(d.id, globalData.camaras, globalData.nvrs) : '';
-        _escaneoDe = d && typeof globalData !== 'undefined' && globalData
+        _escaneoDe = d && globalData
             ? stockDatosEscaneo(d.id, globalData.camaras, globalData.nvrs) : null;
         _origenProd = false;
         _terminoBusquedaActivo = '';
@@ -1271,7 +1266,6 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     }
 
     async function abrirModalDispositivo(item, modo = 'lectura') {
-        if (typeof UI === 'undefined') return;
         if (!datos) await cargar();
 
         if (!item) {
@@ -1550,10 +1544,8 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     function fijarAgrupamiento(clave) {
         if (!STOCK_AGRUPAMIENTOS.has(clave)) return;
         criterio = clave;
-        if (typeof preferencias !== 'undefined') {
-            preferencias.set(CLAVE_AGRUPAR, criterio);
-            storage.setJSON('cctv_open_stock', []);
-        }
+        preferencias.set(CLAVE_AGRUPAR, criterio);
+        storage.setJSON('cctv_open_stock', []);
         renderMenuAgrupar();
         if (datos) renderLista({ animar: true });
     }
@@ -1586,7 +1578,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     document.addEventListener('keydown', (ev) => {
         const agrupar = uiEsAtajoAltShift(ev, 'g');
         if ((!agrupar && !uiEsAtajoAltShift(ev, 'v')) || !$('v-pills-stock')?.classList.contains('active')) return;
-        if (typeof UI !== 'undefined' && UI.modal.arriba()) return;
+        if (UI.modal.arriba()) return;
         ev.preventDefault();
         if (agrupar) {
             const boton = $('stock-agrupar');
@@ -1619,7 +1611,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
     // /api/v2/datos), la cámara o el grabador del escaneo (la Auditoría de una cámara necesita grabador y canal);
     // si no, sus datos del stock. «En producción» = instalado.
     function popupDeDispositivo(d) {
-        const g = (typeof globalData !== 'undefined' && globalData) ? globalData : null;
+        const g = globalData || null;
         const i = d.instalacion || {};
         const base = { camera_name: i.descripcion || [d.marca, d.modelo].filter(Boolean).join(' ') || 'Dispositivo',
             ip_address: i.ip || '', modelo: d.modelo || '', firmware: d.firmware || '', mac_address: d.mac || '' };
@@ -1705,7 +1697,7 @@ function stockSugerirModelos({ dispositivos, marcaEl, modeloEl, avisoEl, listaEl
         alGuardar: (th) => {
             const visibles = [...th.parentElement.querySelectorAll('th[data-sort]')].map(enc => enc.dataset.sort);
             ordenColumnas = stockOrdenTrasArrastre(ordenColumnas, visibles);   // las ocultas conservan su lugar
-            if (typeof preferencias !== 'undefined') preferencias.setLista(CLAVE_COLUMNAS, ordenColumnas);
+            preferencias.setLista(CLAVE_COLUMNAS, ordenColumnas);
             if (datos) renderLista();
         },
     });

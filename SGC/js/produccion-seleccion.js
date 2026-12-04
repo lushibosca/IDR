@@ -42,9 +42,7 @@ function produccionPartesSeleccion(reps, elegidas) {
         for (const cam of uiCamarasCargadas()) {
             claves.add(cam.stock && cam.stock.id ? `s:${cam.stock.id}` : `c:${cam.nvr_ip || ''}:${cam.channel_id ?? ''}`);
         }
-        if (typeof obtenerOtrosDispositivosProduccion === 'function') {
-            for (const d of obtenerOtrosDispositivosProduccion()) if (d && d.id) claves.add(`s:${d.id}`);
-        }
+        for (const d of obtenerOtrosDispositivosProduccion()) if (d && d.id) claves.add(`s:${d.id}`);
         return claves;
     };
 
@@ -73,7 +71,7 @@ function produccionPartesSeleccion(reps, elegidas) {
     // uiAtajoPulsacionLarga, el clic que sigue a una pulsación larga es tragado por esta sin llegar acá.
     acordeon.addEventListener('click', (ev) => {
         if (!modo.activo() || !produccionActiva()) return;
-        if (typeof UI !== 'undefined' && UI.modal.arriba()) return;
+        if (UI.modal.arriba()) return;
         const el = itemDe(ev);
         if (!enAcordeon(el)) return;
         // Sin excepción para la IP ni las celdas copiables: en el modo no se copia (el doble clic no llega a copiar), y un clic
@@ -140,7 +138,7 @@ function produccionPartesSeleccion(reps, elegidas) {
     // Alt+Shift+L lista lo marcado (Ctrl + A y Escape: uiModoSeleccion); en captura para ganar al atajo global de Listar
     document.addEventListener('keydown', (ev) => {
         if (!modo.activo() || !produccionActiva() || !uiEsAtajoAltShift(ev, 'l')) return;
-        if (typeof UI !== 'undefined' && UI.modal.arriba()) return;
+        if (UI.modal.arriba()) return;
         ev.preventDefault();
         ev.stopImmediatePropagation();
         abrirListar();

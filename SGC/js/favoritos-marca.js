@@ -33,7 +33,7 @@ function uiAplicarMarcaFavorito(contenedor, activo) {
 
 (() => {
     const claves = () => favoritosValidos(storage.getJSON(CLAVE_FAVORITOS, []));
-    const datos = () => (typeof globalData !== 'undefined' ? globalData : null);
+    const datos = () => globalData;
     const stockActivos = () => favoritosStockIds(claves(), datos());
     const clavesActivas = () => new Set(claves());
 

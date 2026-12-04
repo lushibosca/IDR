@@ -182,7 +182,7 @@ function abrirAcordeonDeNvr({ tabId, accordionId, idDirecto, nvrIp, nombre, porA
 
     if (clickedItem) {
         // Margen bajo el navbar sticky para que el header del grabador no quede pegado ni tape la tabla
-        const navbarHeight = typeof obtenerAlturaNavbar === 'function' ? obtenerAlturaNavbar() : 70;
+        const navbarHeight = obtenerAlturaNavbar();
         const scrollY = window.scrollY || window.pageYOffset || 0;
         const itemTopDoc = clickedItem.getBoundingClientRect().top + scrollY;
         window.scrollTo({ top: Math.max(0, itemTopDoc - navbarHeight - 12), behavior: 'smooth' });
@@ -792,27 +792,15 @@ let currentSearchField = 'todos';
 
 const CLAVE_PANELES_BUSQUEDA = 'cctv:busqueda_paneles';
 
+// `storage` ya atrapa los errores de localStorage (modo privado, cuota): acá no hace falta otro try
 function leerPanelesBusquedaGuardados() {
-    try {
-        if (typeof storage !== 'undefined') {
-            const guardado = storage.getJSON(CLAVE_PANELES_BUSQUEDA);
-            if (Array.isArray(guardado) && typeof validarPanelesBusqueda === 'function') {
-                return new Set(validarPanelesBusqueda(guardado));
-            }
-        }
-    } catch (_) { }
-    return new Set(typeof PANELES_BUSQUEDA !== 'undefined'
-        ? PANELES_BUSQUEDA : ['dashboard', 'stock', 'produccion', 'auditoria']);
+    return new Set(validarPanelesBusqueda(storage.getJSON(CLAVE_PANELES_BUSQUEDA)));   // sin guardar: todos
 }
 
 let busqPanelesActivos = leerPanelesBusquedaGuardados();
 
 function guardarPanelesBusqueda() {
-    try {
-        if (typeof storage !== 'undefined') {
-            storage.setJSON(CLAVE_PANELES_BUSQUEDA, [...busqPanelesActivos]);
-        }
-    } catch (_) { }
+    storage.setJSON(CLAVE_PANELES_BUSQUEDA, [...busqPanelesActivos]);
 }
 
 const searchPlaceholders = {
@@ -852,7 +840,7 @@ function actualizarUIFiltroBusqueda() {
         }
     }
 
-    const totalPaneles = typeof PANELES_BUSQUEDA !== 'undefined' ? PANELES_BUSQUEDA.length : 4;
+    const totalPaneles = PANELES_BUSQUEDA.length;
     if (filterBtn) {
         const camposFiltro = busqCamposActivos.size < CAMPOS_BUSQUEDA.length;
         const panelesFiltro = busqPanelesActivos.size < totalPaneles;
@@ -969,7 +957,7 @@ window.obtenerConteoStock = obtenerConteoStock;
 // atajos (Escape que limpia la búsqueda, Ctrl + flechas) siguen valiendo con la cámara a la vista.
 const SEL_MODAL_BLOQUEANTE = '.modal.show:not(.modal-flotante), [role="dialog"].show:not(.modal-flotante), .modal-backdrop';
 function hayModalBloqueante() {
-    return Boolean((typeof UI !== 'undefined' && UI.modal && typeof UI.modal.arriba === 'function' && UI.modal.arriba())
+    return Boolean(UI.modal.arriba()
         || document.querySelector(SEL_MODAL_BLOQUEANTE));
 }
 
@@ -995,7 +983,7 @@ function accionEscapeBusqueda({ busquedaActiva, resultadoEnfocado, buscadorEnfoc
 // ¿Hay texto en el buscador o filtros de campos distintos de los de siempre?
 function hayBusquedaActiva() {
     const hayTexto = Boolean(searchInput && searchInput.value.trim().length > 0);
-    const totalPaneles = typeof PANELES_BUSQUEDA !== 'undefined' ? PANELES_BUSQUEDA.length : 4;
+    const totalPaneles = PANELES_BUSQUEDA.length;
     const hayFiltros = (busqCamposActivos && busqCamposActivos.size !== CAMPOS_BUSQUEDA.length)
         || (busqPanelesActivos && busqPanelesActivos.size !== totalPaneles)
         || currentSearchField !== 'todos';
@@ -1287,7 +1275,7 @@ document.addEventListener('keydown', (e) => {
     // Ctrl + Flechas: navegar pestañas, buscador y resultados según la orientación del panel
     if (e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey) {
         const keyFlecha = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) ? e.key : e.code;
-        const accionFlecha = accionAtajoFlechaCtrl(keyFlecha, typeof posicionPanelActual === 'function' ? posicionPanelActual() : 'left');
+        const accionFlecha = accionAtajoFlechaCtrl(keyFlecha, posicionPanelActual());
         if (accionFlecha === 'resultados') {
             const modalAbierto = hayModalBloqueante();
             if (!modalAbierto) {
@@ -1554,7 +1542,7 @@ function ejecutarFiltro(term, opciones = {}) {
 
     if (opciones && opciones.autoCambiarPestana && buscarCambiaPestana()) {
         const destinoId = resolverPestanaBusqueda(tabActual ? tabActual.id : null, paneles);
-        if (destinoId && typeof UI !== 'undefined' && UI.pestana) {
+        if (destinoId) {
             const destinoEl = document.getElementById(destinoId);
             if (destinoEl && !destinoEl.classList.contains('active')) {
                 UI.pestana.mostrar(destinoEl);
@@ -1581,7 +1569,7 @@ window.buscarConAtajo = function(query, opciones = {}) {
     // Si el atajo cambia de pestaña, el filtro se aplica ANTES y sin animar: la pestaña entra ya filtrada con su
     // propia animación. Animar también la búsqueda superponía dos mutaciones con tiempos distintos.
     const tabEl = opciones.tab ? document.getElementById(opciones.tab) : null;
-    const cambiaPestana = Boolean(tabEl && typeof UI !== 'undefined' && !tabEl.classList.contains('active'));
+    const cambiaPestana = Boolean(tabEl && !tabEl.classList.contains('active'));
     panelLateral('buscar');
     if (searchInput) {
         searchInput.value = query || '';

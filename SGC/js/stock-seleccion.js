@@ -215,7 +215,7 @@ function stockLoteResumen(res) {
         salir();
         document.dispatchEvent(new CustomEvent('cctv:lote-aplicado'));        // Producción también sale de su modo selección
         await cargar();
-        if (typeof cargarDatos === 'function') cargarDatos();
+        cargarDatos();
     }
 
     $('lote-aplicar').addEventListener('click', aplicar);

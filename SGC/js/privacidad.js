@@ -28,7 +28,7 @@ if (typeof document !== 'undefined') {
     const SALTAR = 'script, style, textarea, input, select, option, .dato-privado';
     let observador = null;
 
-    const activa = () => typeof storage !== 'undefined' && storage.get(CLAVE_PRIVACIDAD) === '1';
+    const activa = () => storage.get(CLAVE_PRIVACIDAD) === '1';
 
     // Envuelve cada dirección de los nodos de texto bajo `raiz` (una sola vez: lo ya envuelto se salta)
     function envolver(raiz) {

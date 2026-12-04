@@ -211,7 +211,7 @@ function uiEnlazarDispositivo(el, fav, titulo) {
     });
     if (conIp && typeof window.abrirModalDispositivo === 'function') {
         el.addEventListener('dblclick', () => {
-            if (typeof window.ocultarPopupProduccion === 'function') window.ocultarPopupProduccion();
+            ocultarPopupProduccion();
             window.abrirModalDispositivo(fav.cam, 'lectura');
         });
     }
@@ -273,14 +273,14 @@ const ICONOS_FAVORITO = { cam: 'bi-camera-video', nvr: 'bi-hdd-rack', eq: 'bi-pc
     }
 
     function datosActuales() {
-        return typeof globalData !== 'undefined' ? globalData : null;
+        return globalData;
     }
 
     // Foto del modelo en un cuadrado; sin foto (o si no carga), el ícono del tipo de equipo
     function construirIcono(item) {
         const caja = uiNodo('div', `favorito-icono favorito-icono-${item.tipo}`);
         const icono = () => caja.replaceChildren(uiNodo('i', `bi ${ICONOS_FAVORITO[item.tipo]}`));
-        const modelo = typeof buscarImagenDispositivo === 'function' ? buscarImagenDispositivo(item.modelo) : null;
+        const modelo = buscarImagenDispositivo(item.modelo);
         // Con «Usar captura», las cámaras que la tienen muestran su captura; si no carga, la foto del modelo y, si tampoco, el ícono
         const captura = usarCaptura() && item.tipo === 'cam' ? uiRutaCaptura(item.cam.nvr_ip, item.cam.channel_id) : null;
         const rutas = [captura, modelo].filter(Boolean);
@@ -432,7 +432,7 @@ const ICONOS_FAVORITO = { cam: 'bi-camera-video', nvr: 'bi-hdd-rack', eq: 'bi-pc
             const tile = e.target instanceof Element ? e.target.closest('.favorito-tile') : null;
             const item = tile ? modeloFavoritos(leerFavoritos(), datosActuales()).find(i => i.clave === tile.dataset.favorito) : null;
             if (!item) return;
-            if (typeof window.ocultarPopupProduccion === 'function') window.ocultarPopupProduccion();
+            ocultarPopupProduccion();
             if (typeof window.abrirModalDispositivo === 'function') window.abrirModalDispositivo(item.cam, 'lectura');
         });
         grilla.addEventListener('keydown', (e) => {
@@ -482,7 +482,7 @@ const ICONOS_FAVORITO = { cam: 'bi-camera-video', nvr: 'bi-hdd-rack', eq: 'bi-pc
                 }
                 volver.cancelar();
                 pintarQuitar(false);
-                if (typeof UI !== 'undefined') UI.desplegable.cerrarTodos();
+                UI.desplegable.cerrarTodos();
                 guardarFavoritos([]);
                 pintarFavoritos();
                 mostrarToast('Se quitaron todos los favoritos.', 'info');

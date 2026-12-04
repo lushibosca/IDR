@@ -123,7 +123,6 @@
         };
 
         const debeAnimar = Boolean(animar && elSalida
-            && typeof mutarContenido === 'function'
             && (!window.prefiereMovimientoReducido || !window.prefiereMovimientoReducido()));
 
         if (debeAnimar) {
@@ -512,7 +511,7 @@
     document.querySelectorAll('[data-stock-exportar]').forEach(b => b.addEventListener('click', () => abrirExportacion()));
     // Alt+Shift+L: Listar desde cualquier pestaña (en selección de Activos lista lo elegido; en Producción lo toma produccion-seleccion.js)
     document.addEventListener('keydown', (ev) => {
-        if (!stockEsAtajoListar(ev) || (typeof UI !== 'undefined' && UI.modal.arriba())) return;
+        if (!stockEsAtajoListar(ev) || UI.modal.arriba()) return;
         const enStock = Boolean($('v-pills-stock')?.classList.contains('active'));
         const boton = (enStock && nucleo.seleccion.activo()) ? $('stock-sel-listar') : document.querySelector('[data-stock-exportar]');
         if (!boton || boton.disabled || boton.closest('.d-none')) return;

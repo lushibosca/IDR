@@ -300,7 +300,7 @@ function ponerFilaCapacidad(tr, d, conNivel, colorIdx = null) {
     tr.title = 'Doble clic: buscar en Activos';
     if (conNivel && d.cap > 0) {
         const pct = Math.min(100, Math.round((d.enUso / d.cap) * 100));
-        const nivel = typeof nivelCapacidad === 'function' ? nivelCapacidad(pct) : (pct >= 90 ? 'critico' : (pct >= 70 ? 'aviso' : 'ok'));
+        const nivel = nivelCapacidad(pct);
         tr.classList.add(nivel === 'critico' ? 'cap-fila-critico' : (nivel === 'aviso' ? 'cap-fila-aviso' : 'cap-fila-ok'));
     }
 }

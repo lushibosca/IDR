@@ -172,7 +172,7 @@ let _ultimosGruposStock = null;
 
 function obtenerEjeActivos() {
     try {
-        const guardado = typeof storage !== 'undefined' ? storage.get(CLAVE_EJE_ACTIVOS) : null;
+        const guardado = storage.get(CLAVE_EJE_ACTIVOS);
         return EJES_ACTIVOS.has(guardado) ? guardado : 'total';
     } catch (_) {
         return 'total';
@@ -611,7 +611,7 @@ async function actualizarResumenInfraestructura() {
     
     if (secCanales) secCanales.classList.remove('d-none');
     if (contenedorChips) contenedorChips.classList.remove('d-none');
-    if (typeof animarCargaBlur === 'function') animarCargaDashboard();
+    animarCargaDashboard();
 }
 
 let _animacionCargaDashboardHecha = false;
@@ -684,7 +684,7 @@ function inicializarRuedaPanel() {
         if (!ruedaRecorrePestanas()) return;                 // Ajustes: apagado, la rueda desplaza el panel como siempre
         if (ev.ctrlKey || ev.altKey || ev.metaKey || ev.shiftKey) return;
         if (document.documentElement.classList.contains('modo-kiosco')) return;
-        if (typeof UI !== 'undefined' && UI.modal && typeof UI.modal.arriba === 'function' && UI.modal.arriba()) return;
+        if (UI.modal.arriba()) return;
         if (document.querySelector('.modal.show:not(.modal-flotante), [role="dialog"].show:not(.modal-flotante), .modal-backdrop')) return;
         if (ev.target instanceof Element && ev.target.closest('.dropdown-menu')) return;
 
@@ -702,7 +702,7 @@ function inicializarRuedaPanel() {
         if (!tabs.length) return;
         const indiceActual = tabs.findIndex(t => t.classList.contains('active'));
         const siguiente = calcularPestanaRueda(indiceActual, tabs.length, delta);
-        if (siguiente >= 0 && tabs[siguiente] && typeof UI !== 'undefined' && UI.pestana) {
+        if (siguiente >= 0 && tabs[siguiente]) {
             UI.pestana.mostrar(tabs[siguiente]);
         }
     };
@@ -895,7 +895,6 @@ function seccionesDeZona(elZona, soloVisibles) {
 }
 
 function guardarOrdenSeccionesResumen() {
-    if (typeof storage === 'undefined') return;
     const disposicion = {};
     for (const { zona, el } of zonasDashboard()) {
         disposicion[zona] = seccionesDeZona(el, false).map(sec => sec.id);
@@ -904,7 +903,6 @@ function guardarOrdenSeccionesResumen() {
 }
 
 function aplicarOrdenSeccionesResumen() {
-    if (typeof storage === 'undefined') return;
     const zonas = zonasDashboard();
     if (zonas.length !== ZONAS_DASHBOARD.length) return;
     const guardado = storage.getJSON(CLAVE_DISPOSICION_RESUMEN, null) || storage.getJSON(CLAVE_ORDEN_RESUMEN, null);

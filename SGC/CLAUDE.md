@@ -25,6 +25,9 @@ Estructura y capas: `docs/ARQUITECTURA.md` (fuente de verdad). Contexto y entreg
   (`stock-<parte>.js`, `produccion-<parte>.js`); el hijo no depende del padre.
 - **Sin pasamanos**: no reexportar ni envolver `(...a) => Otro.fn(...a)`; se llama a la función del dueño. Antes de
   escribir un helper, buscar si ya existe (`comun.js`: bloques `UI COMUN`, `FECHAS Y CSV PURO`, ...).
+- **Sin guardas de más:** `typeof X === 'function'` / `!== 'undefined'` solo para lo que define un script que se carga
+  DESPUÉS (o solo si su pantalla existe: `DEFINIDOS_SI_HAY_PANTALLA`) o dentro de un bloque con marcadores. Lo cargado
+  antes (`UI`, `storage`, `preferencias`, `globalData`...) se llama directo: la guarda escondía errores de orden.
 - **Claves de `localStorage`** siempre con prefijo `sgc2/`. Todo lo que entra (storage, archivo, Gist) pasa por
   `sanearDatos`. No tocar `img/devices/` ni `../shared/vendor/`.
 - **Estilo:** la base (tokens, base, grilla, `componentes/`, utilidades) está en `../shared/ui/` y la usan las otras apps de la

@@ -351,7 +351,7 @@
                 if (!query) return;
                 window.getSelection()?.removeAllRanges();
                 const modal = tbody.closest('.modal');
-                if (modal && typeof UI !== 'undefined' && UI.modal) UI.modal.cerrar(modal);
+                if (modal) UI.modal.cerrar(modal);
                 window.buscarConAtajo(query, { campos: CAMPOS_BUSQUEDA, tab: 'v-pills-stock-tab' });
             });
         }
@@ -446,8 +446,8 @@
                 if (!fila) return;
                 window.getSelection()?.removeAllRanges();
                 const modal = tbody.closest('.modal');
-                if (modal && typeof UI !== 'undefined' && UI.modal) UI.modal.cerrar(modal);
-                if (fila.dataset.nvrIp && typeof window.buscarConAtajo === 'function') {
+                if (modal) UI.modal.cerrar(modal);
+                if (fila.dataset.nvrIp) {
                     window.buscarConAtajo(fila.dataset.nvrIp, { campos: CAMPOS_BUSQUEDA, tab: 'v-pills-stock-tab' });
                 }
             });

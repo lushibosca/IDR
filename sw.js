@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idr-suite-v261204.0052';
+const CACHE_NAME = 'idr-suite-v261204.0056';
 const RUNTIME_CACHE = 'idr-runtime-261105.0300';
 
 const PRECACHE_URLS = [

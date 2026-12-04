@@ -49,7 +49,7 @@
         const esDeshacer = k === 'z' && !e.shiftKey, esRehacer = k === 'y' || (k === 'z' && e.shiftKey);
         if (!esDeshacer && !esRehacer) return;
         if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-        if (typeof UI !== 'undefined' && UI.modal && UI.modal.arriba && UI.modal.arriba()) return;
+        if (UI.modal.arriba()) return;
         e.preventDefault();
         if (esDeshacer) deshacer(); else rehacer();
     });
